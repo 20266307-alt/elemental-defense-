@@ -100,6 +100,13 @@
                         </button>
                     </div>
 
+                    <div class="px-3 py-1.5 rounded-xl bg-slate-900 border border-amber-400/60 flex items-center gap-2 text-xs sm:text-sm font-black text-amber-300 shadow" title="신(神) 합성 전용 재화 (마나 조각 10개 = 인피니티조각 1개)">
+                        <span>인피니티조각: <span id="lobby-infinity" class="text-white">0</span></span>
+                        <button onclick="exchangeManaForInfinity()" class="px-2 py-0.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-[10px] font-black text-white transition" title="마나 조각 10개를 소모해 인피니티조각 1개 획득">
+                            +1 (마나10)
+                        </button>
+                    </div>
+
                     <div class="px-3 py-1.5 rounded-xl bg-slate-900 border border-purple-500/40 flex items-center gap-1.5 text-xs sm:text-sm font-bold text-purple-300">
                         <span id="ui-icon-codex" class="w-4 h-4 inline-flex"></span>
                         <span>도감: <span id="lobby-discovered-count" class="text-white">6</span>/<span id="lobby-total-recipes">357</span></span>
@@ -130,7 +137,7 @@
                     <span>덱 편성 (<span id="tab-deck-count">6</span>/10)</span>
                 </button>
                 <button id="tab-btn-stage" onclick="switchLobbyTab('stage')" class="px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-1.5 shrink-0 bg-slate-900 text-emerald-300 border-emerald-700/50 hover:bg-slate-800 border">
-                    <span>성역 출격 (<span id="tab-stage-cleared">0</span>/20)</span>
+                    <span>성역 출격 (<span id="tab-stage-cleared">0</span>/25)</span>
                 </button>
                 <button id="tab-btn-multi" onclick="switchLobbyTab('multi')" class="px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-1.5 shrink-0 bg-slate-900 text-cyan-300 border-cyan-600/50 hover:bg-slate-800 border">
                     <span>👥 멀티 협동 (50W)</span>
@@ -143,6 +150,9 @@
                 </button>
                 <button id="tab-btn-zodiac" onclick="switchLobbyTab('zodiac')" class="px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-1.5 shrink-0 bg-slate-900 text-rose-300 border-rose-600/50 hover:bg-slate-800 border">
                     <span>🐉 십이지신 합성 (동물)</span>
+                </button>
+                <button id="tab-btn-god" onclick="switchLobbyTab('god')" class="px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-1.5 shrink-0 bg-slate-900 text-amber-200 border-amber-400/70 hover:bg-slate-800 border">
+                    <span>⚡ 신 합성 (올림포스 10신)</span>
                 </button>
                 <button id="tab-btn-index" onclick="switchLobbyTab('index')" class="px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-1.5 shrink-0 bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800 border">
                     <span>블럭 도감 (<span id="tab-index-count">6</span>/565)</span>
@@ -197,156 +207,136 @@
                     </div>
 
                     <div id="lobby-equipped-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+
+                    <!-- 신(神) 합성 블럭 전용 슬롯 (전투덱 10칸 미포함, 1개만 장착) -->
+                    <div class="mt-4 pt-4 border-t border-amber-500/30">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <div>
+                                <h3 class="text-sm font-black text-amber-300">⚡ 신(神) 합성 블럭 전용 슬롯 (전투 덱 10칸 미포함 · 최대 1개 장착)</h3>
+                                <p class="text-[11px] text-slate-400">올림포스 10신 중 1신을 전용 슬롯에 장착하여 전장에 출격시킬 수 있습니다.</p>
+                            </div>
+                            <button onclick="switchLobbyTab('god')" class="px-3 py-1.5 rounded-xl bg-amber-950/80 hover:bg-amber-900 border border-amber-400/50 text-[11px] font-black text-amber-200 transition">
+                                신 합성 제단 가기 ➔
+                            </button>
+                        </div>
+                        <div id="lobby-god-slot-card" class="p-3 rounded-2xl border-2 border-dashed border-amber-500/50 bg-slate-950/70 flex items-center justify-between gap-3">
+                            <span class="text-xs text-slate-400">장착된 신(神) 블럭이 없습니다.</span>
+                        </div>
+                    </div>
                 </div>
 
+                <!-- 보유 블럭 보관함 -->
                 <div class="glass-panel rounded-2xl p-4 sm:p-5">
                     <div class="flex items-center justify-between mb-3">
-                        <div>
-                            <h3 class="text-sm sm:text-base font-black text-white">보유 블럭 인벤토리 (총 <span id="storage-count-text" class="text-cyan-300">6</span>개)</h3>
-                            <p class="text-xs text-slate-400">연성하거나 합성한 블럭이 보관됩니다. 클릭하여 10슬롯 덱에 장착하거나 불필요한 블럭을 판매할 수 있습니다.</p>
-                        </div>
+                        <h3 class="text-sm sm:text-base font-black text-white">보유 블럭 보관함 (<span id="storage-count-text" class="text-indigo-300">6</span>개)</h3>
+                        <span class="text-[11px] text-slate-400">클릭하여 전투 덱(또는 신 전용 슬롯)에 장착/해제하세요.</span>
                     </div>
-                    <div id="lobby-storage-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2.5"></div>
+                    <div id="lobby-storage-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5"></div>
                 </div>
             </section>
 
-            <!-- [탭 2] 20개 성역 + 한정 성역 3종 -->
+            <!-- [탭 2] 성역 출격 (복구됨) -->
             <section id="lobby-tab-stage" class="hidden space-y-4">
-                <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2 border-l-4 border-l-emerald-400">
+                <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2 border-l-4 border-l-emerald-500">
                     <div>
-                        <h2 class="text-base sm:text-lg font-black text-white">20개의 성역 순차 출격 + 한정 성역 3종 (각 20 웨이브)</h2>
-                        <p class="text-xs text-slate-300 mt-0.5">
-                            <span class="text-amber-300 font-bold">※ 직전 스테이지(Stage N-1)를 클리어해야 다음 스테이지가 해금되며, 한정 성역은 십이지신 합성 블럭 장착이 필수입니다!</span>
-                            현재 정복 성역: <b id="stage-tab-cleared-cnt" class="text-emerald-300">0</b>/20 · 장착 덱: <b id="stage-tab-deck-cnt" class="text-amber-300">6</b>/10
-                        </p>
+                        <h2 class="text-base sm:text-lg font-black text-emerald-300">25개의 성역 & 한정 성역 5종 출격</h2>
+                        <p class="text-xs text-slate-300 mt-0.5">현재 장착 전투 덱: <b id="stage-tab-deck-cnt" class="text-amber-300">6</b>/10 · 정복 완료: <b id="stage-tab-cleared-cnt" class="text-emerald-300">0</b>/25</p>
                     </div>
                 </div>
-                <div id="stages-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+                <div id="stages-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
             </section>
 
-            <!-- [탭 2-1] 멀티플레이 협동 모드 (50 웨이브 · 0.4초 실시간 동기화) -->
+            <!-- [탭 3] 멀티 협동 (복구됨) -->
             <section id="lobby-tab-multi" class="hidden space-y-4">
-                <div class="glass-panel rounded-2xl p-4 border-l-4 border-l-cyan-400 flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-base sm:text-lg font-black text-cyan-300">👥 멀티플레이 협동 성역 (최대 50 웨이브 · 0.4초 동기화)</h2>
-                        <p class="text-xs text-slate-300 mt-0.5">내 고유 ID: <b id="mp-my-uid" class="font-mono text-amber-300">P_0000</b> · 협동 모드에서는 총 <b class="text-emerald-300">50 웨이브</b>를 함께 막아냅니다.</p>
-                    </div>
-                    <span class="px-3 py-1 rounded-full bg-cyan-950 border border-cyan-500/50 text-[11px] font-black text-cyan-200">동기화 주기: 0.4초</span>
+                <div class="glass-panel rounded-2xl p-4 border-l-4 border-l-cyan-500">
+                    <h2 class="text-base sm:text-lg font-black text-cyan-300">👥 멀티 협동 모드 (50 웨이브)</h2>
+                    <p class="text-xs text-slate-300 mt-0.5">내 고유 UID: <span id="mp-my-uid" class="font-mono font-black text-white">-</span> · 같은 브라우저 탭 또는 AI 파트너와 협동할 수 있습니다.</p>
                 </div>
-
-                <div id="mp-lobby-browser" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                    <div class="lg:col-span-5 glass-panel rounded-2xl p-4 space-y-3">
-                        <h3 class="text-sm font-black text-white">새 협동 방 개설</h3>
-                        <div class="grid grid-cols-2 gap-2">
-                            <button id="mp-mode-coop" onclick="setMpCreateMode('coop')" class="p-2.5 rounded-xl bg-emerald-950/70 border-2 border-emerald-500 text-emerald-200 text-xs font-black transition">협동 모드 (50W)</button>
-                            <button id="mp-mode-versus" onclick="setMpCreateMode('versus')" class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-400 text-xs font-bold transition">대전 모드 (50W)</button>
-                        </div>
+                <div id="mp-lobby-browser" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="glass-panel rounded-2xl p-4 space-y-3">
+                        <h3 class="text-sm font-black text-white">새 협동 방 만들기</h3>
                         <select id="mp-stage-select" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"></select>
-                        <button onclick="createMultiplayerRoom()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-emerald-600 hover:from-cyan-500 hover:to-emerald-500 text-white font-black text-sm shadow transition">
-                            + 멀티플레이 방 만들기
-                        </button>
-                        <div class="pt-3 border-t border-slate-800 space-y-2">
-                            <label class="text-xs font-bold text-slate-300">방 코드로 입장 (6자리)</label>
-                            <div class="flex gap-2">
-                                <input id="mp-join-code-input" type="text" placeholder="예: 123456" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-mono">
-                                <button onclick="joinMultiplayerRoomByInput()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs transition">입장</button>
-                            </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="mp-mode-coop" onclick="setMpCreateMode('coop')" class="p-2.5 rounded-xl bg-emerald-950/70 border-2 border-emerald-500 text-emerald-200 text-xs font-black transition">협동 모드</button>
+                            <button id="mp-mode-versus" onclick="setMpCreateMode('versus')" class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-400 text-xs font-bold transition">대전 모드</button>
+                        </div>
+                        <button onclick="createMultiplayerRoom()" class="w-full py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs transition">방 생성하기</button>
+                        <div class="flex gap-2 pt-2 border-t border-slate-800">
+                            <input id="mp-join-code-input" type="text" placeholder="방 코드 6자리 입력" class="flex-1 p-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                            <button onclick="joinMultiplayerRoomByInput()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs transition">입장</button>
                         </div>
                     </div>
-                    <div class="lg:col-span-7 glass-panel rounded-2xl p-4 space-y-3">
-                        <h3 class="text-sm font-black text-white">열려 있는 협동 방 목록</h3>
+                    <div class="glass-panel rounded-2xl p-4 space-y-3">
+                        <h3 class="text-sm font-black text-white">열린 대기 방 목록</h3>
                         <div id="mp-open-rooms-list" class="space-y-2"></div>
                     </div>
                 </div>
-
-                <div id="mp-room-waiting" class="hidden glass-panel rounded-2xl p-5 space-y-4 border border-cyan-500/50">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                <div id="mp-room-waiting" class="hidden glass-panel rounded-2xl p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
-                            <span id="mp-room-code-display" class="font-mono text-xl font-black text-cyan-300">#000000</span>
+                            <span id="mp-room-code-display" class="font-mono font-black text-lg text-cyan-300">#000000</span>
                             <span id="mp-room-mode-badge" class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 text-xs font-black">협동 모드</span>
-                            <span id="mp-room-stage-badge" class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 text-xs font-black">STAGE 1</span>
+                            <span id="mp-room-stage-badge" class="px-2 py-0.5 rounded bg-slate-800 text-white text-xs font-black">STAGE 1</span>
                         </div>
-                        <button onclick="leaveMultiplayerRoom()" class="px-3 py-1.5 rounded-xl bg-rose-950 hover:bg-rose-900 border border-rose-500/50 text-xs font-bold text-rose-200">방 나가기</button>
+                        <button onclick="leaveMultiplayerRoom()" class="px-3 py-1.5 rounded-lg bg-rose-950 text-rose-300 text-xs font-bold">방 나가기</button>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div class="p-4 rounded-xl bg-slate-950 border border-slate-700">
-                            <div class="text-[10px] font-black text-cyan-400">PLAYER 1 (방장)</div>
-                            <div id="mp-p1-name" class="text-sm font-black text-white mt-0.5">-</div>
-                            <div id="mp-p1-deck" class="text-xs text-slate-400 mt-1">-</div>
-                            <div id="mp-p1-status" class="text-xs font-bold text-emerald-400 mt-2">준비 완료</div>
+                        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+                            <div id="mp-p1-name" class="font-black text-white text-sm">-</div>
+                            <div id="mp-p1-deck" class="text-xs text-slate-400 mt-0.5">-</div>
+                            <div id="mp-p1-status" class="text-xs font-black text-emerald-400 mt-1">준비 완료</div>
                         </div>
-                        <div class="p-4 rounded-xl bg-slate-950 border border-slate-700 flex flex-col justify-between">
-                            <div>
-                                <div class="text-[10px] font-black text-amber-400">PLAYER 2 (파트너)</div>
-                                <div id="mp-p2-name" class="text-sm font-black text-slate-500 mt-0.5">상대방 입장 대기 중...</div>
-                                <div id="mp-p2-deck" class="text-xs text-slate-400 mt-1">-</div>
-                                <div id="mp-p2-status" class="text-xs font-bold text-slate-400 mt-2">빈 자리</div>
-                            </div>
-                            <button id="btn-mp-spawn-ai" onclick="addAiPartnerToRoom()" class="mt-3 w-full py-2 rounded-xl bg-indigo-700 hover:bg-indigo-600 text-white font-black text-xs transition">
-                                + AI 파트너 초대하기
-                            </button>
+                        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+                            <div id="mp-p2-name" class="font-black text-white text-sm">-</div>
+                            <div id="mp-p2-deck" class="text-xs text-slate-400 mt-0.5">-</div>
+                            <div id="mp-p2-status" class="text-xs font-black text-amber-400 mt-1">빈 자리</div>
+                            <button id="btn-mp-spawn-ai" onclick="addAiPartnerToRoom()" class="mt-2 px-3 py-1 rounded-lg bg-indigo-700 text-white text-[11px] font-bold">AI 파트너 초대</button>
                         </div>
                     </div>
                     <div class="flex gap-2">
-                        <button onclick="toggleMultiplayerReady()" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition">준비 전환</button>
-                        <button id="btn-mp-start" onclick="hostStartMultiplayerGame()" disabled class="flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-cyan-500 hover:from-emerald-500 hover:to-cyan-400 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-white font-black text-sm shadow-lg transition">
-                            협동 전투 시작 (50 웨이브)
-                        </button>
+                        <button onclick="toggleMultiplayerReady()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs">준비 전환</button>
+                        <button id="btn-mp-start" onclick="hostStartMultiplayerGame()" disabled class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-black text-sm">협동 출격 시작</button>
                     </div>
                 </div>
             </section>
 
-            <!-- [탭 3] 원소 연성 (복구됨) -->
+            <!-- [탭 3-1] 원소 연성 (복구됨) -->
             <section id="lobby-tab-craft" class="hidden space-y-4">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                    <div class="lg:col-span-7 glass-panel rounded-2xl p-4 sm:p-5 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <h2 class="text-base sm:text-lg font-black text-white">자연 원소 팔레트 (해금 <span id="craft-unlocked-elem-cnt" class="text-purple-300">9</span>종)</h2>
-                                <p class="text-xs text-slate-400">원소 2개를 선택해 새로운 블럭을 연성하세요. (비용: 50 G)</p>
-                            </div>
-                            <button onclick="clearAllLobbyCraftSlots()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition">슬롯 비우기</button>
-                        </div>
-                        <div id="lobby-element-palette" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2.5"></div>
+                <div class="glass-panel rounded-2xl p-4 border-l-4 border-l-purple-500 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-black text-purple-300">원소 연성 제단 (33원소 조합)</h2>
+                        <p class="text-xs text-slate-300 mt-0.5">해금된 원소: <b id="craft-unlocked-elem-cnt" class="text-lime-300">9</b> / 33 · 원소 2개를 선택해 <b class="text-amber-300">50 G</b>로 연성합니다.</p>
                     </div>
-
-                    <div class="lg:col-span-5 glass-panel rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 border-t-2 border-t-purple-500">
+                </div>
+                <div id="last-crafted-banner" class="hidden glass-panel rounded-2xl p-3 border border-purple-400/60 flex items-center gap-3">
+                    <div id="last-crafted-svg"></div>
+                    <div>
+                        <div class="flex items-center gap-2"><span id="last-crafted-badge" class="text-[10px] font-black px-2 py-0.5 rounded bg-purple-700 text-white">연성 완료</span><span id="last-crafted-recipe" class="text-[10px] text-slate-400"></span></div>
+                        <div id="last-crafted-name" class="font-black text-white text-sm"></div>
+                        <div id="last-crafted-desc" class="text-[11px] text-slate-300"></div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    <div class="lg:col-span-7 glass-panel rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-black text-white">자연 원소 선택</h3>
+                            <button onclick="clearAllLobbyCraftSlots()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">슬롯 비우기</button>
+                        </div>
+                        <div id="lobby-element-palette" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2"></div>
+                    </div>
+                    <div class="lg:col-span-5 glass-panel rounded-2xl p-4 flex flex-col justify-between gap-4 border-t-2 border-t-purple-500">
                         <div>
-                            <h3 class="text-sm sm:text-base font-black text-purple-300 mb-3 text-center">원소 연성 제단</h3>
+                            <h3 class="text-sm font-black text-purple-300 text-center mb-3">원소 조합 제단</h3>
                             <div class="flex items-center justify-center gap-3 my-2">
-                                <div id="lobby-craft-slot-0" onclick="clearLobbyCraftSlot(0)" class="w-20 h-20 rounded-2xl border-2 border-dashed border-slate-600 bg-slate-900/90 flex flex-col items-center justify-center cursor-pointer hover:border-slate-400 transition">
-                                    <span class="text-2xl text-slate-600">+</span>
-                                    <span class="text-[10px] text-slate-500 mt-1">원소 1</span>
-                                </div>
+                                <div id="lobby-craft-slot-0" onclick="clearLobbyCraftSlot(0)" class="w-20 h-20 rounded-2xl border-2 border-dashed border-slate-600 bg-slate-900/90 flex flex-col items-center justify-center cursor-pointer"></div>
                                 <span class="text-2xl font-black text-purple-400">+</span>
-                                <div id="lobby-craft-slot-1" onclick="clearLobbyCraftSlot(1)" class="w-20 h-20 rounded-2xl border-2 border-dashed border-slate-600 bg-slate-900/90 flex flex-col items-center justify-center cursor-pointer hover:border-slate-400 transition">
-                                    <span class="text-2xl text-slate-600">+</span>
-                                    <span class="text-[10px] text-slate-500 mt-1">원소 2</span>
-                                </div>
+                                <div id="lobby-craft-slot-1" onclick="clearLobbyCraftSlot(1)" class="w-20 h-20 rounded-2xl border-2 border-dashed border-slate-600 bg-slate-900/90 flex flex-col items-center justify-center cursor-pointer"></div>
                             </div>
-
-                            <div id="lobby-craft-mystery-box" class="mt-4 p-4 rounded-xl bg-slate-950/90 border border-slate-800 flex flex-col items-center justify-center text-center min-h-[120px]">
-                                <p class="text-xs text-slate-500">왼쪽에서 자연 원소 2개를 선택하면 연성 제단이 활성화됩니다.</p>
-                            </div>
+                            <div id="lobby-craft-mystery-box" class="mt-4 p-4 rounded-xl bg-slate-950/90 border border-slate-800 flex flex-col items-center justify-center text-center min-h-[110px]"></div>
                         </div>
-
-                        <div class="space-y-3">
-                            <button id="btn-lobby-craft-exec" onclick="executeLobbyCraft()" disabled class="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-white font-black text-sm shadow-lg transition">
-                                ✨ 원소 연성 실행 (50 G)
-                            </button>
-
-                            <div id="last-crafted-banner" class="hidden p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/50 flex items-center gap-3">
-                                <div id="last-crafted-svg" class="w-12 h-12 rounded-xl bg-slate-950 border border-slate-700 flex items-center justify-center shrink-0"></div>
-                                <div class="min-w-0 text-left">
-                                    <div class="flex items-center gap-1.5">
-                                        <span id="last-crafted-badge" class="text-[10px] font-black px-1.5 py-0.5 rounded bg-emerald-600 text-white">연성 완료</span>
-                                        <span id="last-crafted-recipe" class="text-[10px] text-amber-300 font-bold"></span>
-                                    </div>
-                                    <div id="last-crafted-name" class="font-black text-white text-sm truncate mt-0.5"></div>
-                                    <div id="last-crafted-desc" class="text-[11px] text-slate-300 line-clamp-1"></div>
-                                </div>
-                            </div>
-                        </div>
+                        <button id="btn-lobby-craft-exec" onclick="executeLobbyCraft()" disabled class="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-white font-black text-sm shadow-lg transition">
+                            ✨ 원소 연성 실행 (50 G)
+                        </button>
                     </div>
                 </div>
             </section>
@@ -452,55 +442,100 @@
                 </div>
             </section>
 
-            <!-- [탭 5] 블럭 도감 -->
-            <section id="lobby-tab-index" class="hidden space-y-4">
-                <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <!-- [탭 4-2] 신(神) 합성 (올림포스 10신) -->
+            <section id="lobby-tab-god" class="hidden space-y-4">
+                <div class="glass-panel rounded-2xl p-4 border-l-4 border-l-amber-400 flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h2 class="text-base sm:text-lg font-black text-white">원소 & 초월 블럭 도감 (<span id="index-progress-text" class="text-purple-300">6 / 357</span> • <span id="index-progress-pct" class="text-amber-300">2</span>%)</h2>
-                        <p class="text-xs text-slate-400">직접 연성·합성하여 발견한 블럭의 능력치와 제조법을 확인할 수 있습니다.</p>
+                        <h2 class="text-base sm:text-lg font-black text-amber-300">⚡ 올림포스 신(神) 합성 제단 (10신 조합)</h2>
+                        <p class="text-xs text-slate-300 mt-0.5">
+                            올림포스 신 2개를 선택해 <b class="text-white">인피니티조각 10개 + 1,000 G</b>로 강림/융합시킵니다.
+                            <span class="text-emerald-300 font-bold">(전투 덱 10칸 미포함 · 전용 슬롯 1개만 장착)</span>
+                        </p>
                     </div>
-                    <div class="flex flex-wrap items-center gap-1.5">
-                        <input id="idx-search-input" oninput="renderLobbyIndexTab()" type="text" placeholder="블럭 이름 검색..." class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
-                        <button id="idx-filter-all" onclick="setIndexFilter('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">전체 (565)</button>
-                        <button id="idx-filter-discovered" onclick="setIndexFilter('discovered')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border-slate-800 border hover:bg-slate-800 transition">발견함</button>
-                        <button id="idx-filter-merged" onclick="setIndexFilter('merged')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-amber-300 border-amber-700/50 border hover:bg-slate-800 transition">초월 합성 (100)</button>
-                        <button id="idx-filter-undiscovered" onclick="setIndexFilter('undiscovered')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border-slate-800 border hover:bg-slate-800 transition">미발견</button>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-cyan-500/40 text-xs font-black text-cyan-300">마나 조각: <span id="god-mana-count" class="text-white">3</span></span>
+                        <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-amber-400/60 text-xs font-black text-amber-300">인피니티조각: <span id="god-infinity-count" class="text-white">0</span></span>
+                        <button id="btn-god-exchange-inf" onclick="exchangeManaForInfinity()" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-600 to-yellow-500 hover:from-amber-500 hover:to-yellow-400 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-xs font-black text-white transition">
+                            인피니티조각 +1 (마나 10개)
+                        </button>
                     </div>
                 </div>
-                <div id="block-index-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    <div class="lg:col-span-7 glass-panel rounded-2xl p-4 sm:p-5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm sm:text-base font-black text-white">올림포스 신 선택 (10종)</h3>
+                            <button onclick="clearAllGodCraftSlots()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">슬롯 비우기</button>
+                        </div>
+                        <div id="god-palette-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+                    </div>
+
+                    <div class="lg:col-span-5 glass-panel rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 border-t-2 border-t-amber-400">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-black text-amber-300 mb-3 text-center">신격 융합 제단</h3>
+                            <div class="flex items-center justify-center gap-3 my-2">
+                                <div id="god-craft-slot-0" onclick="clearGodCraftSlot(0)" class="w-20 h-20 rounded-2xl border-2 border-dashed border-amber-500/50 bg-slate-900/90 flex flex-col items-center justify-center cursor-pointer hover:border-amber-300 transition">
+                                    <span class="text-2xl text-slate-600">+</span>
+                                    <span class="text-[10px] text-slate-500 mt-1">신 1</span>
+                                </div>
+                                <span class="text-2xl font-black text-amber-400">+</span>
+                                <div id="god-craft-slot-1" onclick="clearGodCraftSlot(1)" class="w-20 h-20 rounded-2xl border-2 border-dashed border-amber-500/50 bg-slate-900/90 flex flex-col items-center justify-center cursor-pointer hover:border-amber-300 transition">
+                                    <span class="text-2xl text-slate-600">+</span>
+                                    <span class="text-[10px] text-slate-500 mt-1">신 2</span>
+                                </div>
+                            </div>
+                            <div id="god-craft-preview-box" class="mt-4 p-4 rounded-xl bg-slate-950/90 border border-slate-800 flex flex-col items-center justify-center text-center min-h-[125px]">
+                                <p class="text-xs text-slate-500">왼쪽에서 올림포스 신 2개를 선택하면 신격 융합 제단이 활성화됩니다.</p>
+                            </div>
+                        </div>
+                        <button id="btn-god-craft-exec" onclick="executeGodCraft()" disabled class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-600 via-yellow-500 to-orange-500 hover:brightness-110 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-slate-950 font-black text-sm shadow-lg transition">
+                            ⚡ 신 합성 실행 (인피니티조각 10개 + 1,000 G)
+                        </button>
+                    </div>
+                </div>
             </section>
 
-            <!-- [탭 6] 원소 상점 & 영구 강화 -->
+            <!-- [탭 5] 블럭 도감 (복구됨) -->
+            <section id="lobby-tab-index" class="hidden space-y-4">
+                <div class="glass-panel rounded-2xl p-4 border-l-4 border-l-indigo-500 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-black text-indigo-300">블럭 도감 (<span id="index-progress-text" class="text-white">6 / 565</span>)</h2>
+                        <p class="text-xs text-slate-300 mt-0.5">발견률: <b id="index-progress-pct" class="text-amber-300">1</b>% · 원소 연성, 초월 합성, 십이지신, 올림포스 신 블럭을 모두 수집해 보세요.</p>
+                    </div>
+                    <input id="idx-search-input" type="text" oninput="renderLobbyIndexTab()" placeholder="블럭 이름 검색..." class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:border-indigo-400 focus:outline-none">
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="idx-filter-all" onclick="setIndexFilter('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">전체 보기</button>
+                    <button id="idx-filter-discovered" onclick="setIndexFilter('discovered')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800 transition">발견 완료</button>
+                    <button id="idx-filter-merged" onclick="setIndexFilter('merged')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800 transition">초월 합성</button>
+                    <button id="idx-filter-undiscovered" onclick="setIndexFilter('undiscovered')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800 transition">미발견</button>
+                </div>
+                <div id="block-index-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
+            </section>
+
+            <!-- [탭 6] 원소 상점 (복구됨) -->
             <section id="lobby-tab-shop" class="hidden space-y-4">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div class="glass-panel rounded-2xl p-4 flex items-center justify-between gap-3 border-l-4 border-l-amber-400">
+                <div class="glass-panel rounded-2xl p-4 border-l-4 border-l-amber-500">
+                    <h2 class="text-base sm:text-lg font-black text-amber-300">원소 상점 & 영구 강화</h2>
+                    <p class="text-xs text-slate-300 mt-0.5">전투 시작 조건을 영구적으로 강화하거나 새로운 자연 원소를 해금하세요.</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="glass-panel rounded-2xl p-4 flex items-center justify-between gap-3 border border-amber-500/30">
                         <div>
-                            <div class="text-xs font-black text-amber-300">성역 경제 축복 (Lv.<span id="upg-coin-lv">0</span>)</div>
-                            <div class="text-sm font-bold text-white mt-0.5">전투 시작 초기 코인 증가 (현재: <span id="upg-coin-total" class="text-amber-300">150</span> 코인)</div>
-                            <p class="text-[11px] text-slate-400 mt-0.5">강화 시 매 전투 시작 코인이 +25씩 영구 증가합니다.</p>
+                            <div class="text-xs font-black text-amber-300">초기 코인 강화 (Lv.<span id="upg-coin-lv">0</span>)</div>
+                            <div class="text-sm font-black text-white mt-0.5">전투 시작 코인: <span id="upg-coin-total" class="text-amber-200">150</span></div>
                         </div>
-                        <button id="btn-buy-coin-upg" onclick="buyStartCoinUpgrade()" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-black text-xs shrink-0 transition">
-                            강화 (150 G)
-                        </button>
+                        <button id="btn-buy-coin-upg" onclick="buyStartCoinUpgrade()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-black text-xs transition shrink-0">강화 (150 G)</button>
                     </div>
-
-                    <div class="glass-panel rounded-2xl p-4 flex items-center justify-between gap-3 border-l-4 border-l-rose-500">
+                    <div class="glass-panel rounded-2xl p-4 flex items-center justify-between gap-3 border border-rose-500/30">
                         <div>
-                            <div class="text-xs font-black text-rose-400">결계 수호 축복 (Lv.<span id="upg-life-lv">0</span>)</div>
-                            <div class="text-sm font-bold text-white mt-0.5">성역 결계 최대 체력 증가 (현재: <span id="upg-life-total" class="text-rose-300">20</span>)</div>
-                            <p class="text-[11px] text-slate-400 mt-0.5">강화 시 성역 결계 최대 체력이 +5씩 영구 증가합니다.</p>
+                            <div class="text-xs font-black text-rose-300">성역 결계 강화 (Lv.<span id="upg-life-lv">0</span>)</div>
+                            <div class="text-sm font-black text-white mt-0.5">최대 결계 체력: <span id="upg-life-total" class="text-rose-200">20</span></div>
                         </div>
-                        <button id="btn-buy-life-upg" onclick="buyMaxLifeUpgrade()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-black text-xs shrink-0 transition">
-                            강화 (150 G)
-                        </button>
+                        <button id="btn-buy-life-upg" onclick="buyMaxLifeUpgrade()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-black text-xs transition shrink-0">강화 (150 G)</button>
                     </div>
                 </div>
-
-                <div class="glass-panel rounded-2xl p-4 sm:p-5">
-                    <h2 class="text-base sm:text-lg font-black text-white mb-1">상위 자연 원소 상점 (21종)</h2>
-                    <p class="text-xs text-slate-400 mb-4">기본 4원소 + 신규 5원소(영혼·성광·증기·모래·혼돈)는 기본 해금되어 있으며, 상위 21원소를 구매해 레시피를 확장하세요. (산소·우라늄·이산화탄소는 한정 스테이지 클리어 보상)</p>
-                    <div id="shop-elements-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3"></div>
-                </div>
+                <div id="shop-elements-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
             </section>
         </main>
     </div>
@@ -617,119 +652,14 @@
 
                     <div class="glass-panel rounded-2xl p-3">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs font-black text-white">장착 전투 덱 (최대 10종)</span>
+                            <span class="text-xs font-black text-white">장착 전투 덱 (최대 10종) + <span class="text-amber-300">⚡ 신 전용 슬롯 (1칸)</span></span>
                             <button id="btn-deselect-deck" onclick="deselectDeckSlot()" class="hidden px-2.5 py-1 rounded-lg bg-rose-950 border border-rose-500/60 text-[11px] font-bold text-rose-300 hover:bg-rose-900 transition">
                                 ✕ 배치 선택 해제
                             </button>
                         </div>
-                        <div id="battle-deck-bar" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5"></div>
-                    </div>
-                </div>
-
-                <div class="lg:col-span-4 flex flex-col gap-3">
-                    <div class="glass-panel rounded-2xl p-3.5 border-t-2 border-t-amber-400">
-                        <h3 class="text-xs sm:text-sm font-black text-white mb-2">배치된 블럭 제어</h3>
-
-                        <div id="bt-insp-empty" class="py-5 text-center text-xs text-slate-400 bg-slate-950/70 rounded-xl border border-slate-800">
-                            전장에 배치된 블럭을 클릭하면<br>사거리 확인 및 <b class="text-amber-300">★승급 / 코인 회수</b>가 가능합니다.
-                        </div>
-
-                        <div id="bt-insp-detail" class="hidden space-y-2.5">
-                            <div class="flex items-center justify-between bg-slate-950/90 p-2.5 rounded-xl border border-slate-800">
-                                <div class="flex items-center gap-2.5 min-w-0">
-                                    <div id="bt-insp-svg" class="w-11 h-11 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center shrink-0"></div>
-                                    <div class="min-w-0">
-                                        <div class="flex items-center gap-1.5">
-                                            <span id="bt-insp-name" class="font-black text-white text-sm truncate">블럭 이름</span>
-                                            <span id="bt-insp-buff-tag" class="hidden px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/50 text-[9px] font-black shrink-0">오라 버프</span>
-                                        </div>
-                                        <div id="bt-insp-stars" class="text-xs font-black text-amber-300">★ (Lv.1)</div>
-                                    </div>
-                                </div>
-                                <button onclick="deselectPlacedTower()" class="text-slate-400 hover:text-white px-2 py-1 text-xs font-bold">✕</button>
-                            </div>
-
-                            <div class="grid grid-cols-3 gap-1.5 text-center text-xs">
-                                <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800">
-                                    <div class="text-[10px] text-slate-400">공격력</div>
-                                    <div id="bt-insp-dmg" class="font-black text-rose-400 mt-0.5">30</div>
-                                </div>
-                                <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800">
-                                    <div class="text-[10px] text-slate-400">공격속도</div>
-                                    <div id="bt-insp-spd" class="font-black text-emerald-400 mt-0.5">1.0/s</div>
-                                </div>
-                                <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800">
-                                    <div class="text-[10px] text-slate-400">사거리</div>
-                                    <div id="bt-insp-rng" class="font-black text-cyan-400 mt-0.5">2.6칸</div>
-                                </div>
-                            </div>
-
-                            <div class="flex justify-between text-[11px] bg-slate-950/70 px-2.5 py-1.5 rounded-lg border border-slate-800/80 text-slate-300">
-                                <span>처치 수: <b id="bt-insp-kills" class="text-amber-300">0</b></span>
-                                <span>누적 피해: <b id="bt-insp-totaldmg" class="text-rose-300">0</b></span>
-                            </div>
-
-                            <p id="bt-insp-desc" class="text-[11px] text-slate-300 bg-slate-900/60 p-2 rounded-lg border border-slate-800/80 leading-snug"></p>
-
-                            <button id="btn-bt-zodiac-ult" onclick="triggerZodiacUltimate()" class="hidden w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-rose-600 via-amber-500 to-purple-600 hover:from-rose-500 hover:via-amber-400 hover:to-purple-500 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-white font-black text-xs shadow-lg transition flex items-center justify-center gap-1.5">
-                                <span>⚡ 영수 궁극기 발동</span>
-                            </button>
-
-                            <div class="grid grid-cols-2 gap-2">
-                                <button id="btn-bt-upgrade" onclick="upgradePlacedTower()" class="py-2 px-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-white font-black text-xs shadow transition">
-                                    강화 (60)
-                                </button>
-                                <button onclick="sellPlacedTower()" class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-rose-950 border border-slate-700 hover:border-rose-600 text-rose-300 font-bold text-xs transition">
-                                    회수 (+<span id="bt-insp-sell">20</span>)
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="glass-panel rounded-2xl p-3.5 border-t-2 border-t-cyan-400 space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-xs sm:text-sm font-black text-cyan-300">성역 전략 지원 (코인 소비)</h3>
-                            <div class="text-[10px] font-bold text-slate-300">
-                                공 <span id="bt-global-atk-pct" class="text-rose-400">+0%</span> · 속 <span id="bt-global-spd-pct" class="text-emerald-400">+0%</span> · 치 <span id="bt-global-crit-pct" class="text-amber-300">+0%</span>
-                            </div>
-                        </div>
-
-                        <div class="space-y-1.5">
-                            <button id="btn-bt-global-atk" onclick="buyGlobalAtkUpgrade()" class="w-full px-3 py-2 rounded-xl bg-slate-900 hover:bg-rose-950/50 border border-rose-500/40 disabled:opacity-45 flex items-center justify-between text-xs transition">
-                                <span class="font-bold text-rose-200">전군 공격력 +15% (Lv.<span id="bt-atk-lv">0</span>)</span>
-                                <span id="bt-atk-cost" class="font-black text-amber-300">80 코인</span>
-                            </button>
-
-                            <button id="btn-bt-global-spd" onclick="buyGlobalSpdUpgrade()" class="w-full px-3 py-2 rounded-xl bg-slate-900 hover:bg-emerald-950/50 border border-emerald-500/40 disabled:opacity-45 flex items-center justify-between text-xs transition">
-                                <span class="font-bold text-emerald-200">전군 공속+10%·치명+3% (Lv.<span id="bt-spd-lv">0</span>)</span>
-                                <span id="bt-spd-cost" class="font-black text-amber-300">100 코인</span>
-                            </button>
-
-                            <button id="btn-bt-meteor" onclick="triggerSanctuaryMeteor()" class="w-full px-3 py-2 rounded-xl bg-gradient-to-r from-amber-950/80 to-orange-950/80 hover:from-amber-900 hover:to-orange-900 border border-amber-400/50 disabled:opacity-45 flex items-center justify-between text-xs transition">
-                                <span class="font-black text-amber-200">☄️ 성역 운석 폭격 (전체 피해+기절)</span>
-                                <span id="bt-meteor-cost" class="font-black text-amber-300">150 코인</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="glass-panel rounded-2xl p-3.5 space-y-2 text-xs">
-                        <div class="font-bold text-slate-200 flex items-center justify-between">
-                            <span>현재 성역 난이도 배율</span>
-                            <span id="bt-diff-mult" class="text-rose-400 font-black">0.85x</span>
-                        </div>
-                        <div class="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 space-y-1 text-[11px] text-slate-400">
-                            <div class="flex justify-between">
-                                <span>적 체력 스케일:</span>
-                                <span id="bt-hp-scale" class="text-slate-200 font-bold">85%</span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span>남은 적 수:</span>
-                                <span id="bt-enemies-left" class="text-amber-300 font-bold">0</span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span>클리어 보상:</span>
-                                <span id="bt-clear-reward" class="text-amber-400 font-black">140 G</span>
-                            </div>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <div id="battle-deck-bar" class="flex-1 grid grid-cols-5 sm:grid-cols-10 gap-1.5"></div>
+                            <div id="battle-god-slot-bar" class="sm:w-28 shrink-0"></div>
                         </div>
                     </div>
                 </div>
@@ -873,10 +803,12 @@
         const gameData = {
             gold: 450,
             manaShards: 3,
+            infinityShards: 0,
             unlockedElements: ['fire', 'water', 'grass', 'wind', 'soul', 'holy', 'steam', 'sand', 'chaos'],
             discoveredRecipes: [...STARTER_BLOCKS],
             inventory: [],
             equippedIds: [],
+            equippedGodId: null,
             clearedStages: [],
             upgrades: { startCoinLv: 0, maxLifeLv: 0 },
             savedBattle: null
@@ -887,6 +819,8 @@
             set gold(v) { gameData.gold = v; },
             get manaShards() { return gameData.manaShards; },
             set manaShards(v) { gameData.manaShards = v; },
+            get infinityShards() { return gameData.infinityShards; },
+            set infinityShards(v) { gameData.infinityShards = v; },
             get unlockedElements() { return gameData.unlockedElements; },
             set unlockedElements(v) { gameData.unlockedElements = v; },
             get discoveredRecipes() { return gameData.discoveredRecipes; },
@@ -895,6 +829,8 @@
             set inventory(v) { gameData.inventory = v; },
             get equippedIds() { return gameData.equippedIds; },
             set equippedIds(v) { gameData.equippedIds = v; },
+            get equippedGodId() { return gameData.equippedGodId; },
+            set equippedGodId(v) { gameData.equippedGodId = v; },
             get clearedStages() { return gameData.clearedStages; },
             set clearedStages(v) { gameData.clearedStages = v; },
             get upgrades() { return gameData.upgrades; },
@@ -905,6 +841,7 @@
             lobbyCraftSlots: [null, null],
             lobbyMergeSlots: [null, null],
             zodiacCraftSlots: [null, null],
+            godCraftSlots: [null, null],
             mergeGuideFilter: 'all',
             indexFilter: 'all'
         };
@@ -931,10 +868,12 @@
             const payload = {
                 gold: gameData.gold,
                 manaShards: gameData.manaShards,
+                infinityShards: gameData.infinityShards,
                 unlockedElements: gameData.unlockedElements,
                 discoveredRecipes: gameData.discoveredRecipes,
                 inventory: gameData.inventory,
                 equippedIds: gameData.equippedIds,
+                equippedGodId: gameData.equippedGodId,
                 clearedStages: gameData.clearedStages,
                 upgrades: gameData.upgrades,
                 savedBattle: gameData.savedBattle,
@@ -1000,11 +939,13 @@
                 if (parsed && typeof parsed === 'object') {
                     gameData.gold = typeof parsed.gold === 'number' ? parsed.gold : gameData.gold;
                     gameData.manaShards = typeof parsed.manaShards === 'number' ? parsed.manaShards : gameData.manaShards;
+                    gameData.infinityShards = typeof parsed.infinityShards === 'number' ? parsed.infinityShards : 0;
                     gameData.unlockedElements = Array.isArray(parsed.unlockedElements) && parsed.unlockedElements.length > 0 ? parsed.unlockedElements : gameData.unlockedElements;
                     gameData.discoveredRecipes = Array.isArray(parsed.discoveredRecipes) && parsed.discoveredRecipes.length > 0 ? parsed.discoveredRecipes : gameData.discoveredRecipes;
                     gameData.inventory = Array.isArray(parsed.inventory) && parsed.inventory.length > 0 ? parsed.inventory : [];
                     if (gameData.inventory.length === 0) createDefaultStarterInventory();
                     gameData.equippedIds = Array.isArray(parsed.equippedIds) ? parsed.equippedIds.filter(id => gameData.inventory.some(it => it.uid === id)) : [];
+                    gameData.equippedGodId = (typeof parsed.equippedGodId === 'string' && gameData.inventory.some(it => it.uid === parsed.equippedGodId)) ? parsed.equippedGodId : null;
                     if (gameData.equippedIds.length === 0 && gameData.inventory.length > 0) gameData.equippedIds = gameData.inventory.slice(0, 10).map(it => it.uid);
                     gameData.clearedStages = Array.isArray(parsed.clearedStages) ? parsed.clearedStages : [];
                     gameData.upgrades = {
@@ -1093,6 +1034,8 @@
                 oxygen:    `<circle cx="15" cy="20" r="6.5" fill="url(#lg_${uid})" stroke="#e0f2fe" stroke-width="1.3"/><circle cx="25" cy="20" r="6.5" fill="url(#lg_${uid})" stroke="#e0f2fe" stroke-width="1.3"/><line x1="18" y1="18.5" x2="22" y2="18.5" stroke="#ffffff" stroke-width="1.8"/><line x1="18" y1="21.5" x2="22" y2="21.5" stroke="#ffffff" stroke-width="1.8"/>`,
                 uranium:   `<circle cx="20" cy="20" r="10.5" fill="#1a2e05" stroke="url(#lg_${uid})" stroke-width="2"/><circle cx="20" cy="20" r="3.8" fill="#fef08a"/><path d="M20 20L14 11A10 10 0 0 1 26 11Z" fill="#a3e635"/>`,
                 co2:       `<circle cx="20" cy="20" r="5.5" fill="#475569" stroke="#f8fafc" stroke-width="1.4"/><circle cx="11" cy="20" r="4.2" fill="url(#lg_${uid})" stroke="#e2e8f0" stroke-width="1.2"/><circle cx="29" cy="20" r="4.2" fill="url(#lg_${uid})" stroke="#e2e8f0" stroke-width="1.2"/>`,
+                glass:     `<polygon points="20,4 32,14 26,34 14,34 8,14" fill="url(#lg_${uid})" fill-opacity="0.45" stroke="#e0f2fe" stroke-width="1.6"/><line x1="13" y1="13" x2="23" y2="29" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.4"/>`,
+                nothing:   `<circle cx="20" cy="20" r="11" fill="#020308" stroke="url(#lg_${uid})" stroke-width="2" stroke-dasharray="3 3"/><circle cx="20" cy="20" r="4" fill="none" stroke="#94a3b8" stroke-width="1.4"/>`,
                 soul:      `<path d="M12 24C12 15 15.5 9 20 9C24.5 9 28 15 28 24V31L24 28L20 31L16 28L12 31V24Z" fill="url(#lg_${uid})" stroke="#ccfbf1" stroke-width="1.2"/><circle cx="17.5" cy="18" r="1.8" fill="#04070f"/><circle cx="22.5" cy="18" r="1.8" fill="#04070f"/>`,
                 holy:      `<polygon points="20,4 24,15 35,15 26,22 29,33 20,26 11,33 14,22 5,15 16,15" fill="url(#lg_${uid})" stroke="#fef9c3" stroke-width="1.2"/><circle cx="20" cy="19" r="3.5" fill="#ffffff"/>`,
                 steam:     `<circle cx="15" cy="22" r="5.5" fill="url(#lg_${uid})"/><circle cx="24" cy="21" r="6" fill="url(#lg_${uid})"/><circle cx="19.5" cy="15.5" r="6.5" fill="#f8fafc" fill-opacity="0.85"/>`,
@@ -1129,22 +1072,70 @@
             let turretCore = '';
             const t = rec.type;
 
-            if (t === 'sniper' || t === 'holy_laser') {
-                turretCore = `<circle cx="20" cy="20" r="13.5" stroke="${c1}" stroke-opacity="0.4" stroke-width="1" stroke-dasharray="3 2"/><polygon points="20,5 32,20 20,35 8,20" fill="url(#bg_${uid})" stroke="#ffffff" stroke-width="1.4"/><polygon points="20,10 26,20 20,30 14,20" fill="#04070f" fill-opacity="0.55" stroke="${c2}" stroke-width="1"/><circle cx="20" cy="20" r="3.6" fill="#ffffff"/>`;
+            if (rec.isGodBlock && rec.emoji) {
+                // 올림포스 신 전용 황금 후광 엠블럼
+                turretCore = `
+                    <circle cx="20" cy="20" r="15.5" fill="url(#rg_${uid})" stroke="#fde047" stroke-width="2" stroke-dasharray="4 2"/>
+                    <polygon points="20,2.5 23,7.5 17,7.5" fill="#fef08a"/>
+                    <text x="20" y="25.5" text-anchor="middle" font-size="18">${rec.emoji}</text>
+                `;
+            } else if (rec.isZodiacBlock && rec.emoji) {
+                // 십이지신 영수 전용 붉은 옥쇄 문양
+                turretCore = `
+                    <rect x="6" y="6" width="28" height="28" rx="8" fill="url(#rg_${uid})" stroke="${c1}" stroke-width="2"/>
+                    <circle cx="20" cy="20" r="12" fill="none" stroke="#fde047" stroke-opacity="0.55" stroke-width="1"/>
+                    <text x="20" y="25.5" text-anchor="middle" font-size="17">${rec.emoji}</text>
+                `;
+            } else if (t === 'sniper' || t === 'holy_laser') {
+                // 저격 / 성광: 십자 조준선 + 날카로운 크리스탈 다이아몬드
+                turretCore = `
+                    <circle cx="20" cy="20" r="14" stroke="${c1}" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="3 2"/>
+                    <line x1="20" y1="3" x2="20" y2="37" stroke="${c2}" stroke-opacity="0.5" stroke-width="1"/>
+                    <line x1="3" y1="20" x2="37" y2="20" stroke="${c2}" stroke-opacity="0.5" stroke-width="1"/>
+                    <polygon points="20,5 31,20 20,35 9,20" fill="url(#bg_${uid})" stroke="#ffffff" stroke-width="1.5"/>
+                    <circle cx="20" cy="20" r="3.8" fill="#ffffff"/>
+                `;
             } else if (t === 'nuclear_fallout' || t === 'splash_burn' || t === 'hazard_zone') {
-                turretCore = `<polygon points="20,4.5 33.5,12.2 33.5,27.8 20,35.5 6.5,27.8 6.5,12.2" fill="url(#bg_${uid})" stroke="#fef08a" stroke-width="1.6"/><polygon points="20,10 28.5,15 28.5,25 20,30 11.5,25 11.5,15" fill="#050811" fill-opacity="0.65" stroke="${c1}" stroke-width="1.2"/><circle cx="20" cy="20" r="4.4" fill="#fef9c3"/>`;
+                // 핵 / 화염 / 독늪: 육각형 반응로 코어
+                turretCore = `
+                    <polygon points="20,4 34,12 34,28 20,36 6,28 6,12" fill="url(#bg_${uid})" stroke="#fef08a" stroke-width="1.8"/>
+                    <circle cx="20" cy="20" r="7.5" fill="#050811" fill-opacity="0.72" stroke="${c1}" stroke-width="1.5"/>
+                    <circle cx="20" cy="20" r="3.2" fill="#fef9c3"/>
+                `;
             } else if (t === 'chain_stun' || t === 'multi_scatter') {
-                turretCore = `<polygon points="20,3 24.5,14 37,20 24.5,26 20,37 15.5,26 3,20 15.5,14" fill="url(#bg_${uid})" stroke="#ffffff" stroke-width="1.3"/><circle cx="20" cy="20" r="6" fill="#070b16" stroke="${c1}" stroke-width="1.5"/><circle cx="20" cy="20" r="2.6" fill="#ffffff"/>`;
+                // 번개 / 산탄: 날카로운 8각 별 코어
+                turretCore = `
+                    <polygon points="20,2.5 24.5,13.5 37.5,20 24.5,26.5 20,37.5 15.5,26.5 2.5,20 15.5,13.5" fill="url(#bg_${uid})" stroke="#ffffff" stroke-width="1.4"/>
+                    <circle cx="20" cy="20" r="5.5" fill="#04070f" stroke="${c1}" stroke-width="1.6"/>
+                    <circle cx="20" cy="20" r="2.2" fill="#ffffff"/>
+                `;
             } else if (t === 'aura_buff' || t === 'tidal_sanctuary' || t === 'coin_harvest' || t === 'vamp_execute') {
-                turretCore = `<circle cx="20" cy="20" r="14.5" fill="none" stroke="${c1}" stroke-width="1.8" stroke-dasharray="4 2.5"/><circle cx="20" cy="20" r="11" fill="none" stroke="${c2}" stroke-opacity="0.7" stroke-width="1"/><polygon points="20,6.5 30.5,20 20,33.5 9.5,20" fill="url(#bg_${uid})" stroke="#fef08a" stroke-width="1.5"/><circle cx="20" cy="20" r="3.8" fill="#ffffff"/>`;
+                // 오라 / 성소 / 흡혈: 이중 마법진 링
+                turretCore = `
+                    <circle cx="20" cy="20" r="15" fill="none" stroke="${c1}" stroke-width="2" stroke-dasharray="4 2.5"/>
+                    <circle cx="20" cy="20" r="10.5" fill="none" stroke="${c2}" stroke-opacity="0.85" stroke-width="1.3"/>
+                    <polygon points="20,7 30,20 20,33 10,20" fill="url(#bg_${uid})" stroke="#fef08a" stroke-width="1.5"/>
+                    <circle cx="20" cy="20" r="3.5" fill="#ffffff"/>
+                `;
             } else if (t === 'gravity_pull' || t === 'chrono_stasis') {
-                turretCore = `<ellipse cx="20" cy="20" rx="14" ry="5.5" transform="rotate(-32 20 20)" fill="none" stroke="#ffffff" stroke-width="1.5"/><ellipse cx="20" cy="20" rx="14" ry="5.5" transform="rotate(32 20 20)" fill="none" stroke="${c1}" stroke-width="1.7"/><circle cx="20" cy="20" r="5.5" fill="#04070f" stroke="#facc15" stroke-width="2"/><circle cx="20" cy="20" r="2" fill="#ffffff"/>`;
+                // 중력 / 시간: 교차하는 행성 궤도
+                turretCore = `
+                    <ellipse cx="20" cy="20" rx="14.5" ry="5.5" transform="rotate(-32 20 20)" fill="none" stroke="#ffffff" stroke-width="1.6"/>
+                    <ellipse cx="20" cy="20" rx="14.5" ry="5.5" transform="rotate(32 20 20)" fill="none" stroke="${c1}" stroke-width="1.8"/>
+                    <circle cx="20" cy="20" r="5.8" fill="#04070f" stroke="#facc15" stroke-width="2"/>
+                    <circle cx="20" cy="20" r="2.2" fill="#ffffff"/>
+                `;
             } else {
-                turretCore = `<rect x="8.5" y="8.5" width="23" height="23" rx="6" fill="url(#bg_${uid})" stroke="#ffffff" stroke-width="1.3"/><polygon points="20,10 30,20 20,30 10,20" fill="#050811" fill-opacity="0.6" stroke="${c2}" stroke-width="1.1"/><circle cx="20" cy="20" r="4.8" fill="#090e1c" stroke="${c1}" stroke-width="1.8"/><circle cx="20" cy="20" r="2.2" fill="#ffffff"/>`;
+                // 기본/둔화/방어파쇄: 원소 두 개가 겹친 듀얼 크리스탈
+                turretCore = `
+                    <rect x="8.5" y="8.5" width="23" height="23" rx="6" fill="url(#bg_${uid})" stroke="#ffffff" stroke-width="1.4"/>
+                    <circle cx="20" cy="20" r="6" fill="#090e1c" stroke="${c1}" stroke-width="1.8"/>
+                    <circle cx="20" cy="20" r="2.5" fill="${c2}"/>
+                `;
             }
 
-            const mythicCrown = (rec.isMergedBlock || rec.rarity === 'mythic' || rec.rarity === 'legend')
-                ? `<polygon points="14,3 20,0.8 26,3 24,5.5 16,5.5" fill="#facc15" stroke="#fef9c3" stroke-width="0.6"/>`
+            const mythicCrown = (rec.isMergedBlock || rec.isGodBlock || rec.rarity === 'mythic' || rec.rarity === 'legend')
+                ? `<polygon points="14,3.5 20,0.6 26,3.5 24,5.8 16,5.8" fill="#facc15" stroke="#fef9c3" stroke-width="0.6"/>`
                 : '';
 
             const starBadge = star > 1
@@ -1158,7 +1149,7 @@
                         <stop offset="100%" stop-color="${c2}"/>
                     </linearGradient>
                     <radialGradient id="rg_${uid}" cx="50%" cy="50%" r="50%">
-                        <stop offset="0%" stop-color="${c1}" stop-opacity="0.35"/>
+                        <stop offset="0%" stop-color="${c1}" stop-opacity="0.45"/>
                         <stop offset="100%" stop-color="#050811" stop-opacity="0.95"/>
                     </radialGradient>
                 </defs>
@@ -1203,7 +1194,9 @@
             illusion:  { id: 'illusion',  name: '환상', color: '#f472b6', color2: '#c4b5fd', shopCost: 5200, desc: '시공간 환상 왜곡으로 적을 시간 역행시키고 혼란 유발' },
             oxygen:    { id: 'oxygen',    name: '산소', color: '#38bdf8', color2: '#e0f2fe', shopCost: 0,    desc: '[한정 스테이지 I 보상] 순수 산소 폭발과 광역 연소 가속' },
             uranium:   { id: 'uranium',   name: '우라늄', color: '#a3e635', color2: '#fef08a', shopCost: 0,  desc: '[한정 스테이지 II 보상] 고농축 우라늄 방사능 낙진 및 장갑 부식' },
-            co2:       { id: 'co2',       name: '이산화탄소', color: '#94a3b8', color2: '#f8fafc', shopCost: 0, desc: '[한정 스테이지 III 보상] 초저온 드라이아이스 냉각 및 광역 질식 둔화' }
+            co2:       { id: 'co2',       name: '이산화탄소', color: '#94a3b8', color2: '#f8fafc', shopCost: 0, desc: '[한정 스테이지 III 보상] 초저온 드라이아이스 냉각 및 광역 질식 둔화' },
+            glass:     { id: 'glass',     name: '유리', color: '#bae6fd', color2: '#ffffff', shopCost: 0,    desc: '[한정 스테이지 IV 보상] 빛을 굴절시켜 다중 프리즘 관통 광선을 발사' },
+            nothing:   { id: 'nothing',   name: '무(無)', color: '#64748b', color2: '#e2e8f0', shopCost: 0,  desc: '[한정 스테이지 V 보상] 모든 방어와 존재를 지워버리는 절대 무(無)의 힘' }
         };
 
         const RARITY_INFO = {
@@ -1319,6 +1312,19 @@
             { id: 'zodiac_pig',     emoji: '🐷', animal: '돼지(해)',  name: '복덕신 해(亥) 황금돈',  elemPair: ['fire', 'crystal'],     rarity: 'legend', cost: 85,  dmg: 66,  fireRate: 1.05, range: 3.1, type: 'splash_burn',   color: '#f472b6', desc: '[고증: 풍요와 복] 황금 폭발을 일으켜 광역 화염 피해와 화상을 입힙니다.' }
         ];
 
+        const GOD_SYNTHESIS_LIST = [
+            { id: 'god_zeus',       emoji: '⚡', title: '천공과 뇌전의 왕', name: '제우스 (Zeus)',       elemPair: ['lightning', 'solar'],  rarity: 'mythic', cost: 160, dmg: 240, fireRate: 1.35, range: 4.5, type: 'chain_stun',      color: '#facc15', desc: '[신격 권능] 하늘의 번개로 다수의 적을 연쇄 강타하고 기절시킵니다.' },
+            { id: 'god_hera',       emoji: '👑', title: '천상의 여왕',       name: '헤라 (Hera)',         elemPair: ['holy', 'life'],        rarity: 'mythic', cost: 155, dmg: 165, fireRate: 1.40, range: 4.2, type: 'tidal_sanctuary', color: '#fde047', desc: '[신격 권능] 주변 아군 공격·공속 +30% 오라 증폭 및 광역 둔화·축복.' },
+            { id: 'god_poseidon',   emoji: '🔱', title: '대양과 해일의 신', name: '포세이돈 (Poseidon)', elemPair: ['water', 'storm'],      rarity: 'mythic', cost: 160, dmg: 215, fireRate: 1.28, range: 4.3, type: 'aoe_slow',        color: '#38bdf8', desc: '[신격 권능] 거대한 해일 파동으로 전장을 휩쓸며 적들을 강력하게 둔화.' },
+            { id: 'god_hades',      emoji: '💀', title: '명계와 죽음의 왕', name: '하데스 (Hades)',      elemPair: ['abyss', 'soul'],       rarity: 'mythic', cost: 165, dmg: 255, fireRate: 1.22, range: 4.2, type: 'vamp_execute',    color: '#a855f7', desc: '[신격 권능] 저승의 권능으로 빈사 적을 즉시 처형하고 결계 체력 흡수.' },
+            { id: 'god_ares',       emoji: '⚔️', title: '전쟁과 파멸의 신', name: '아레스 (Ares)',       elemPair: ['blood', 'lava'],       rarity: 'mythic', cost: 160, dmg: 270, fireRate: 1.15, range: 4.0, type: 'nuclear_fallout', color: '#ef4444', desc: '[신격 권능] 전장을 불태우는 대폭발과 치명적인 화염 낙진 지대 생성.' },
+            { id: 'god_aphrodite',  emoji: '💖', title: '미와 사랑의 여신', name: '아프로디테 (Aphrodite)', elemPair: ['illusion', 'crystal'], rarity: 'mythic', cost: 150, dmg: 185, fireRate: 1.38, range: 4.1, type: 'chrono_stasis', color: '#f472b6', desc: '[신격 권능] 매혹의 파동으로 적을 정지시키고 코인을 추가 수급합니다.' },
+            { id: 'god_athena',     emoji: '🛡️', title: '지혜와 전술의 여신', name: '아테나 (Athena)',   elemPair: ['metal', 'holy'],       rarity: 'mythic', cost: 155, dmg: 225, fireRate: 1.25, range: 4.9, type: 'holy_laser',      color: '#e2e8f0', desc: '[신격 권능] 방어력을 100% 무시하는 지혜의 성광 레이저로 정밀 타격.' },
+            { id: 'god_apollon',    emoji: '☀️', title: '태양과 예언의 신', name: '아폴론 (Apollon)',    elemPair: ['solar', 'light'],      rarity: 'mythic', cost: 160, dmg: 235, fireRate: 1.30, range: 4.7, type: 'holy_laser',      color: '#fb923c', desc: '[신격 권능] 초고열 태양 플레어 광선으로 장갑을 무시하고 소각합니다.' },
+            { id: 'god_artemis',    emoji: '🏹', title: '달과 사냥의 여신', name: '아르테미스 (Artemis)', elemPair: ['glacier', 'metal'],  rarity: 'mythic', cost: 160, dmg: 260, fireRate: 1.20, range: 5.2, type: 'sniper',          color: '#7dd3fc', desc: '[신격 권능] 초장거리 은빛 화살로 적의 급소를 치명타 저격합니다.' },
+            { id: 'god_hermes',     emoji: '🪽', title: '전령과 질풍의 신', name: '헤르메스 (Hermes)',   elemPair: ['wind', 'time'],        rarity: 'mythic', cost: 150, dmg: 195, fireRate: 1.55, range: 4.4, type: 'multi_scatter',   color: '#2dd4bf', desc: '[신격 권능] 초고속 질풍 다중 산탄을 난사해 모든 전선을 제압합니다.' }
+        ];
+
         const BLOCK_RECIPES = {};
         (function buildAllRecipes() {
             const keys = Object.keys(ELEMENTS);
@@ -1329,7 +1335,7 @@
                 chaos: 4, storm: 4, gravity: 4, time: 4, life: 4,
                 metal: 5, blood: 5, void: 5, nuclear: 6,
                 nebula: 6, solar: 6, abyss: 6, glacier: 6, illusion: 6,
-                oxygen: 6, uranium: 6, co2: 6
+                oxygen: 6, uranium: 6, co2: 6, glass: 6, nothing: 6
             };
             const typeByElem = {
                 fire: 'splash_burn', water: 'aoe_slow', grass: 'aura_buff', wind: 'multi_scatter',
@@ -1339,7 +1345,7 @@
                 storm: 'multi_scatter', gravity: 'gravity_pull', time: 'chrono_stasis', life: 'aura_buff',
                 metal: 'sniper', blood: 'vamp_execute', void: 'armor_shatter', nuclear: 'nuclear_fallout',
                 nebula: 'gravity_pull', solar: 'holy_laser', abyss: 'vamp_execute', glacier: 'hazard_zone', illusion: 'chrono_stasis',
-                oxygen: 'splash_burn', uranium: 'nuclear_fallout', co2: 'aoe_slow'
+                oxygen: 'splash_burn', uranium: 'nuclear_fallout', co2: 'aoe_slow', glass: 'holy_laser', nothing: 'armor_shatter'
             };
 
             for (let i = 0; i < keys.length; i++) {
@@ -1397,6 +1403,14 @@
                     range: z.range, type: z.type, color: z.color, desc: z.desc
                 };
             });
+
+            GOD_SYNTHESIS_LIST.forEach(g => {
+                BLOCK_RECIPES[g.id] = {
+                    key: g.id, elemPair: g.elemPair, isGodBlock: true, emoji: g.emoji, title: g.title,
+                    name: g.name, rarity: 'mythic', cost: g.cost, dmg: g.dmg, fireRate: g.fireRate,
+                    range: g.range, type: g.type, color: g.color, desc: g.desc
+                };
+            });
         })();
 
         const TOTAL_RECIPES_COUNT = Object.keys(BLOCK_RECIPES).length;
@@ -1422,10 +1436,21 @@
             { id: 18, name: '영원한 황혼의 성채', diffMult: 207.9, rewardGold: 4150, color: '#f59e0b', desc: '낮과 밤의 경계가 멈춰버린 황혼빛 고대 천공 성채입니다.', theme: { motif: 'time', grassA: '#1f130d', grassB: '#2b1b12', grassStroke: 'rgba(245,158,11,0.26)', road: '#3b2417', roadGlow: '#f59e0b', roadAccent: '#fde68a', particleColor: '#fbbf24', particleMode: 'drift' } },
             { id: 19, name: '차원 지배자의 옥좌', diffMult: 265.9, rewardGold: 4750, color: '#d946ef', desc: '모든 차원을 조율하는 지배자의 보랏빛 에너지가 소용돌이치는 옥좌입니다.', theme: { motif: 'crystal', grassA: '#1b0924', grassB: '#260d33', grassStroke: 'rgba(217,70,239,0.28)', road: '#351247', roadGlow: '#d946ef', roadAccent: '#fae8ff', particleColor: '#f0abfc', particleMode: 'sparkle' } },
             { id: 20, name: '창세신의 최종 성역', diffMult: 340.0, rewardGold: 5500, color: '#fde047', desc: '태초의 창세신이 강림한 최후의 성역! 모든 원소의 정점을 증명하세요.', theme: { motif: 'divine', grassA: '#1a160c', grassB: '#262011', grassStroke: 'rgba(253,224,71,0.34)', road: '#362d16', roadGlow: '#fde047', roadAccent: '#ffffff', particleColor: '#fef9c3', particleMode: 'sparkle' } },
+            { id: 21, name: '천공 신전의 계단', diffMult: 420.0, rewardGold: 6200, color: '#93c5fd', desc: '구름 위 신들의 회랑으로 이어지는 스물한 번째 성역입니다.', theme: { motif: 'light', grassA: '#101829', grassB: '#162138', grassStroke: 'rgba(147,197,253,0.28)', road: '#1e2e4f', roadGlow: '#60a5fa', roadAccent: '#e0f2fe', particleColor: '#bae6fd', particleMode: 'rise' } },
+            { id: 22, name: '번개 제왕의 옥좌', diffMult: 520.0, rewardGold: 7000, color: '#facc15', desc: '제우스의 뇌전이 쉴 새 없이 내리치는 번개 성역입니다.', theme: { motif: 'storm', grassA: '#1c1808', grassB: '#26210c', grassStroke: 'rgba(250,204,21,0.3)', road: '#332c10', roadGlow: '#facc15', roadAccent: '#fef08a', particleColor: '#fde047', particleMode: 'rain' } },
+            { id: 23, name: '심연의 유리 궁전', diffMult: 640.0, rewardGold: 7900, color: '#bae6fd', desc: '모든 공격을 반사하는 투명한 크리스탈 유리 성역입니다.', theme: { motif: 'ice', grassA: '#0b1d2e', grassB: '#112a42', grassStroke: 'rgba(186,230,253,0.32)', road: '#183b5c', roadGlow: '#38bdf8', roadAccent: '#ffffff', particleColor: '#e0f2fe', particleMode: 'sparkle' } },
+            { id: 24, name: '영겁의 허무 회랑', diffMult: 780.0, rewardGold: 8900, color: '#94a3b8', desc: '빛도 어둠도 존재하지 않는 절대 허무의 성역입니다.', theme: { motif: 'void', grassA: '#090a10', grassB: '#10121c', grassStroke: 'rgba(148,163,184,0.25)', road: '#181b29', roadGlow: '#64748b', roadAccent: '#e2e8f0', particleColor: '#cbd5e1', particleMode: 'drift' } },
+            { id: 25, name: '올림포스 절대 성역', diffMult: 960.0, rewardGold: 10500, color: '#fde047', desc: '25개의 성역의 정점! 신(神)의 권능으로 최후의 승리를 쟁취하세요.', theme: { motif: 'divine', grassA: '#1f180b', grassB: '#2b2210', grassStroke: 'rgba(253,224,71,0.38)', road: '#3d3017', roadGlow: '#facc15', roadAccent: '#ffffff', particleColor: '#fef9c3', particleMode: 'sparkle' } },
             { id: 101, name: '산소의 창공 성역', diffMult: 63.0, rewardGold: 3500, color: '#38bdf8', isLimited: true, rewardElement: 'oxygen', borderStyle: 'border-sky-400 shadow-[0_0_22px_rgba(56,189,248,0.55)]', desc: '[한정 I · 십이지신 필수] 최초 클리어 시 한정 [산소] 원소를 지급합니다.', theme: { motif: 'ocean', grassA: '#081b2b', grassB: '#0c273d', grassStroke: 'rgba(56,189,248,0.35)', road: '#113552', roadGlow: '#38bdf8', roadAccent: '#e0f2fe', particleColor: '#7dd3fc', particleMode: 'rise' } },
             { id: 102, name: '우라늄 임계 노심', diffMult: 104.0, rewardGold: 4500, color: '#a3e635', isLimited: true, rewardElement: 'uranium', borderStyle: 'border-lime-400 shadow-[0_0_22px_rgba(163,230,53,0.55)]', desc: '[한정 II · 십이지신 필수] 최초 클리어 시 한정 [우라늄] 원소를 지급합니다.', theme: { motif: 'jungle', grassA: '#132109', grassB: '#1b300d', grassStroke: 'rgba(163,230,53,0.35)', road: '#264212', roadGlow: '#84cc16', roadAccent: '#fef08a', particleColor: '#bef264', particleMode: 'bubble' } },
-            { id: 103, name: '이산화탄소 빙무 성채', diffMult: 157.5, rewardGold: 5500, color: '#e2e8f0', isLimited: true, rewardElement: 'co2', borderStyle: 'border-slate-200 shadow-[0_0_22px_rgba(226,232,240,0.55)]', desc: '[한정 III · 십이지신 필수] 최초 클리어 시 한정 [이산화탄소] 원소를 지급합니다.', theme: { motif: 'ice', grassA: '#121821', grassB: '#1a2330', grassStroke: 'rgba(226,232,240,0.32)', road: '#253142', roadGlow: '#94a3b8', roadAccent: '#ffffff', particleColor: '#e2e8f0', particleMode: 'snow' } }
+            { id: 103, name: '이산화탄소 빙무 성채', diffMult: 157.5, rewardGold: 5500, color: '#e2e8f0', isLimited: true, rewardElement: 'co2', borderStyle: 'border-slate-200 shadow-[0_0_22px_rgba(226,232,240,0.55)]', desc: '[한정 III · 십이지신 필수] 최초 클리어 시 한정 [이산화탄소] 원소를 지급합니다.', theme: { motif: 'ice', grassA: '#121821', grassB: '#1a2330', grassStroke: 'rgba(226,232,240,0.32)', road: '#253142', roadGlow: '#94a3b8', roadAccent: '#ffffff', particleColor: '#e2e8f0', particleMode: 'snow' } },
+            { id: 104, name: '유리의 프리즘 성역', diffMult: 220.0, rewardGold: 6800, color: '#bae6fd', isLimited: true, requireGod: true, rewardElement: 'glass', borderStyle: 'border-sky-200 shadow-[0_0_22px_rgba(186,230,253,0.6)]', desc: '[한정 IV · 신 블럭 필수] 최초 클리어 시 한정 [유리] 원소를 지급합니다.', theme: { motif: 'crystal', grassA: '#0a1c2e', grassB: '#102840', grassStroke: 'rgba(186,230,253,0.38)', road: '#173859', roadGlow: '#7dd3fc', roadAccent: '#ffffff', particleColor: '#e0f2fe', particleMode: 'sparkle' } },
+            { id: 105, name: '무(無)의 종말 성역', diffMult: 320.0, rewardGold: 8500, color: '#cbd5e1', isLimited: true, requireGod: true, rewardElement: 'nothing', borderStyle: 'border-slate-300 shadow-[0_0_24px_rgba(203,213,225,0.6)]', desc: '[한정 V · 신 블럭 필수] 최초 클리어 시 한정 [무(無)] 원소를 지급합니다.', theme: { motif: 'void', grassA: '#05060a', grassB: '#0a0c14', grassStroke: 'rgba(148,163,184,0.32)', road: '#141724', roadGlow: '#94a3b8', roadAccent: '#f8fafc', particleColor: '#e2e8f0', particleMode: 'drift' } }
         ];
+
+        function hasEquippedGodBlock() {
+            return Boolean(appState.equippedGodId && appState.inventory.some(it => it.uid === appState.equippedGodId));
+        }
 
         function hasEquippedZodiacBlock() {
             return appState.equippedIds.some(uid => {
@@ -1436,6 +1461,7 @@
 
         function isStageUnlocked(stageId) {
             const st = STAGES.find(s => s.id === stageId);
+            if (st && st.requireGod) return hasEquippedGodBlock();
             if (st && st.isLimited) return hasEquippedZodiacBlock();
             if (stageId <= 1) return true;
             return appState.clearedStages.includes(stageId - 1);
@@ -1607,7 +1633,7 @@
         function switchLobbyTab(tabName) {
             playSfx('click');
             appState.activeTab = tabName;
-            const tabs = ['deck', 'stage', 'multi', 'craft', 'merge', 'zodiac', 'index', 'shop'];
+            const tabs = ['deck', 'stage', 'multi', 'craft', 'merge', 'zodiac', 'god', 'index', 'shop'];
             tabs.forEach(t => {
                 const sec = document.getElementById(`lobby-tab-${t}`);
                 const btn = document.getElementById(`tab-btn-${t}`);
@@ -1624,6 +1650,7 @@
             else if (tabName === 'craft') renderLobbyCraftTab();
             else if (tabName === 'merge') renderLobbyMergeTab();
             else if (tabName === 'zodiac') renderLobbyZodiacTab();
+            else if (tabName === 'god') renderLobbyGodTab();
             else if (tabName === 'index') renderLobbyIndexTab();
             else if (tabName === 'shop') renderLobbyShopTab();
         }
@@ -1631,10 +1658,12 @@
         function renderLobbyAll() {
             document.getElementById('lobby-gold').textContent = appState.gold.toLocaleString();
             document.getElementById('lobby-mana').textContent = appState.manaShards;
+            const infEl = document.getElementById('lobby-infinity');
+            if (infEl) infEl.textContent = appState.infinityShards;
             document.getElementById('lobby-discovered-count').textContent = appState.discoveredRecipes.length;
             document.getElementById('lobby-total-recipes').textContent = TOTAL_RECIPES_COUNT;
             document.getElementById('tab-deck-count').textContent = appState.equippedIds.length;
-            document.getElementById('tab-stage-cleared').textContent = appState.clearedStages.filter(id => id <= 20).length;
+            document.getElementById('tab-stage-cleared').textContent = appState.clearedStages.filter(id => id <= 25).length;
             document.getElementById('tab-index-count').textContent = appState.discoveredRecipes.length;
 
             const resumeBanner = document.getElementById('resume-battle-banner');
@@ -1660,6 +1689,19 @@
             saveGameToLocal(true);
             renderLobbyAll();
             showToast('500 G를 교환하여 마나 조각 +1개를 획득했습니다!');
+        }
+
+        function exchangeManaForInfinity() {
+            if (appState.manaShards < 10) {
+                showToast('마나 조각이 부족합니다! (인피니티조각 1개 교환에 마나 조각 10개 필요)');
+                return;
+            }
+            playSfx('merge');
+            appState.manaShards -= 10;
+            appState.infinityShards += 1;
+            saveGameToLocal(true, true);
+            renderLobbyAll();
+            showToast('마나 조각 10개를 융합해 인피니티조각 +1개를 획득했습니다!');
         }
 
         function renderLobbyDeckTab() {
@@ -1690,23 +1732,54 @@
                 const rec = BLOCK_RECIPES[item.recipeKey];
                 if (!rec) return;
                 const rInfo = RARITY_INFO[rec.rarity] || RARITY_INFO.common;
-                const isEq = appState.equippedIds.includes(item.uid);
+                const isGod = Boolean(rec.isGodBlock);
+                const isEq = isGod ? (appState.equippedGodId === item.uid) : appState.equippedIds.includes(item.uid);
                 const sellGold = Math.max(15, Math.round(rec.cost * 0.35));
                 const card = document.createElement('div');
-                card.className = `p-2.5 rounded-xl bg-slate-900 border ${isEq ? 'border-amber-400 ring-1 ring-amber-400/50' : 'border-slate-800'} flex flex-col justify-between gap-1.5`;
-                card.innerHTML = `<div class="flex items-center justify-between"><span class="text-[9px] font-black px-1.5 py-0.5 rounded ${rInfo.badgeBg}">${rInfo.label}</span>${isEq ? '<span class="text-[9px] font-black text-amber-300">장착중</span>' : ''}</div><div onclick="toggleEquipInventoryItem('${item.uid}')" class="cursor-pointer flex flex-col items-center text-center py-1">${renderBlockSVG(rec, 36, 1)}<div class="font-bold text-white text-xs truncate w-full mt-1">${rec.name}</div><div class="text-[10px] text-slate-400">공격 ${rec.dmg} · 사거리 ${rec.range}</div></div><div class="grid grid-cols-2 gap-1 pt-1 border-t border-slate-800/80"><button onclick="toggleEquipInventoryItem('${item.uid}')" class="py-1 rounded bg-indigo-950 hover:bg-indigo-900 text-[10px] font-bold text-indigo-200">${isEq ? '해제' : '장착'}</button><button onclick="sellInventoryItem('${item.uid}')" class="py-1 rounded bg-slate-800 hover:bg-rose-950 text-[10px] font-bold text-rose-300">+${sellGold}G</button></div>`;
+                card.className = `p-2.5 rounded-xl bg-slate-900 border ${isEq ? (isGod ? 'border-amber-300 ring-2 ring-amber-400/70' : 'border-amber-400 ring-1 ring-amber-400/50') : 'border-slate-800'} flex flex-col justify-between gap-1.5`;
+                card.innerHTML = `<div class="flex items-center justify-between"><span class="text-[9px] font-black px-1.5 py-0.5 rounded ${isGod ? 'bg-amber-950 text-amber-200 border border-amber-400/70' : rInfo.badgeBg}">${isGod ? '⚡ 신' : rInfo.label}</span>${isEq ? `<span class="text-[9px] font-black text-amber-300">${isGod ? '신 전용장착' : '장착중'}</span>` : ''}</div><div onclick="toggleEquipInventoryItem('${item.uid}')" class="cursor-pointer flex flex-col items-center text-center py-1">${renderBlockSVG(rec, 36, 1)}<div class="font-bold text-white text-xs truncate w-full mt-1">${rec.name}</div><div class="text-[10px] text-slate-400">공격 ${rec.dmg} · 사거리 ${rec.range}</div></div><div class="grid grid-cols-2 gap-1 pt-1 border-t border-slate-800/80"><button onclick="toggleEquipInventoryItem('${item.uid}')" class="py-1 rounded ${isGod ? 'bg-amber-950 hover:bg-amber-900 text-amber-200' : 'bg-indigo-950 hover:bg-indigo-900 text-indigo-200'} text-[10px] font-bold">${isEq ? '해제' : (isGod ? '신 장착' : '장착')}</button><button onclick="sellInventoryItem('${item.uid}')" class="py-1 rounded bg-slate-800 hover:bg-rose-950 text-[10px] font-bold text-rose-300">+${sellGold}G</button></div>`;
                 stGrid.appendChild(card);
             });
+
+            // 신(神) 합성 전용 슬롯 카드 렌더링
+            const godCard = document.getElementById('lobby-god-slot-card');
+            if (godCard) {
+                const godItem = appState.inventory.find(it => it.uid === appState.equippedGodId);
+                if (godItem && BLOCK_RECIPES[godItem.recipeKey]) {
+                    const gRec = BLOCK_RECIPES[godItem.recipeKey];
+                    godCard.className = 'p-3.5 rounded-2xl border-2 border-amber-400 bg-gradient-to-r from-amber-950/60 via-slate-900 to-purple-950/50 flex flex-wrap items-center justify-between gap-3 shadow-lg';
+                    godCard.innerHTML = `<div class="flex items-center gap-3"><div class="w-12 h-12 rounded-xl bg-slate-950 border border-amber-400/70 flex items-center justify-center text-2xl shadow">${gRec.emoji}</div><div><div class="flex items-center gap-1.5"><span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-amber-500 text-slate-950">신 전용 슬롯</span><span class="text-xs font-black text-amber-200">${gRec.title || ''}</span></div><div class="font-black text-white text-sm sm:text-base">${gRec.name}</div><div class="text-[11px] text-rose-300 font-bold">공격력 ${gRec.dmg} · 공속 ${gRec.fireRate}/s · 사거리 ${gRec.range}칸 · 배치 ${gRec.cost}</div></div></div><button onclick="toggleEquipInventoryItem('${godItem.uid}')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-rose-950 border border-slate-700 text-xs font-bold text-rose-300 transition">전용 슬롯 해제</button>`;
+                } else {
+                    godCard.className = 'p-3.5 rounded-2xl border-2 border-dashed border-amber-500/40 bg-slate-950/70 flex items-center justify-between gap-3';
+                    godCard.innerHTML = `<span class="text-xs text-slate-400">장착된 신(神) 블럭이 없습니다. 신 합성 탭에서 올림포스 신을 합성하거나 아래 인벤토리에서 [신 장착]을 눌러주세요.</span>`;
+                }
+            }
         }
 
         function toggleEquipInventoryItem(uid) {
             playSfx('click');
+            const targetItem = appState.inventory.find(it => it.uid === uid);
+            const targetRec = targetItem ? BLOCK_RECIPES[targetItem.recipeKey] : null;
+            if (!targetRec) return;
+
+            // 신(神) 합성 블럭은 일반 10칸 전투 덱에 들어가지 않고 전용 슬롯(1개)에만 장착
+            if (targetRec.isGodBlock) {
+                if (appState.equippedGodId === uid) {
+                    appState.equippedGodId = null;
+                    showToast(`'${targetRec.name}'을(를) 신 전용 슬롯에서 해제했습니다.`);
+                } else {
+                    appState.equippedGodId = uid;
+                    showToast(`⚡ '${targetRec.name}'을(를) 신 전용 슬롯에 장착했습니다! (전투 덱 10칸 미포함)`);
+                }
+                saveGameToLocal(true);
+                renderLobbyAll();
+                return;
+            }
+
             const idx = appState.equippedIds.indexOf(uid);
             if (idx !== -1) appState.equippedIds.splice(idx, 1);
             else {
-                const targetItem = appState.inventory.find(it => it.uid === uid);
-                const targetRec = targetItem ? BLOCK_RECIPES[targetItem.recipeKey] : null;
-                if (targetRec && targetRec.isZodiacBlock) {
+                if (targetRec.isZodiacBlock) {
                     const prevZodiacIdx = appState.equippedIds.findIndex(eid => {
                         const eit = appState.inventory.find(x => x.uid === eid);
                         return eit && BLOCK_RECIPES[eit.recipeKey]?.isZodiacBlock;
@@ -1737,6 +1810,7 @@
             appState.inventory.splice(idx, 1);
             const eqIdx = appState.equippedIds.indexOf(uid);
             if (eqIdx !== -1) appState.equippedIds.splice(eqIdx, 1);
+            if (appState.equippedGodId === uid) appState.equippedGodId = null;
             appState.gold += sellGold;
             saveGameToLocal(true);
             renderLobbyAll();
@@ -1745,7 +1819,7 @@
 
         function renderLobbyStageTab() {
             document.getElementById('stage-tab-deck-cnt').textContent = appState.equippedIds.length;
-            document.getElementById('stage-tab-cleared-cnt').textContent = appState.clearedStages.filter(id => id <= 20).length;
+            document.getElementById('stage-tab-cleared-cnt').textContent = appState.clearedStages.filter(id => id <= 25).length;
             const grid = document.getElementById('stages-grid');
             grid.innerHTML = '';
 
@@ -1754,7 +1828,8 @@
                 const unlocked = isStageUnlocked(st.id);
                 const card = document.createElement('div');
                 const limitedRing = st.isLimited ? `border-2 ${st.borderStyle}` : 'border';
-                const badgeLabel = st.isLimited ? `한정 ${st.id === 101 ? 'I' : (st.id === 102 ? 'II' : 'III')}` : `STAGE ${st.id}`;
+                const badgeMap = { 101: '한정 I', 102: '한정 II', 103: '한정 III', 104: '한정 IV', 105: '한정 V' };
+                const badgeLabel = st.isLimited ? (badgeMap[st.id] || '한정') : `STAGE ${st.id}`;
                 const rewardElemName = st.rewardElement ? ELEMENTS[st.rewardElement]?.name : '';
 
                 if (unlocked) {
@@ -1762,37 +1837,139 @@
                     if (!st.isLimited) card.style.borderColor = isCleared ? 'rgba(16, 185, 129, 0.55)' : 'rgba(250, 204, 21, 0.45)';
                     card.innerHTML = `<div><div class="flex items-center justify-between gap-1 mb-1.5"><span class="text-xs font-black px-2 py-0.5 rounded bg-slate-950 border border-slate-700" style="color:${st.color}">${badgeLabel}</span>${isCleared ? '<span class="text-[10px] font-black px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/50">✓ 정복 완료</span>' : (st.isLimited ? `<span class="text-[10px] font-black px-2 py-0.5 rounded bg-rose-950 text-rose-200 border border-rose-500/60">보상: ${rewardElemName}</span>` : '<span class="text-[10px] font-black px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-500/50">도전 가능</span>')}</div><h3 class="font-black text-white text-sm sm:text-base">${st.name}</h3><p class="text-[11px] text-slate-400 mt-1 line-clamp-2">${st.desc}</p></div><div class="space-y-2 pt-2 border-t border-slate-800/80"><div class="flex justify-between text-[11px]"><span class="text-slate-400">체력 배율: <b class="text-rose-400">${st.diffMult}x</b></span><span class="text-amber-300 font-black">+${st.rewardGold} G</span></div><button onclick="enterStageBattle(${st.id})" class="w-full py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-black text-xs shadow transition">${st.isLimited ? '한정 성역 출격하기 (20 웨이브)' : '성역 출격하기 (20 웨이브)'}</button></div>`;
                 } else {
-                    const lockMsg = st.isLimited ? '전투 덱에 [십이지신 합성 블럭]을 장착해야 입장할 수 있습니다!' : `STAGE ${st.id - 1} 성역을 먼저 클리어해야 해금됩니다!`;
+                    const lockMsg = st.requireGod ? '신 전용 슬롯에 [신(神) 합성 블럭]을 장착해야 입장할 수 있습니다!' : (st.isLimited ? '전투 덱에 [십이지신 합성 블럭]을 장착해야 입장할 수 있습니다!' : `STAGE ${st.id - 1} 성역을 먼저 클리어해야 해금됩니다!`);
                     card.className = st.isLimited ? `rounded-2xl p-4 flex flex-col justify-between gap-3 ${limitedRing} bg-slate-950/75 opacity-75` : 'rounded-2xl p-4 flex flex-col justify-between gap-3 border border-slate-800/80 bg-slate-950/65 opacity-60';
-                    card.innerHTML = `<div><div class="flex items-center justify-between gap-1 mb-1.5"><span class="text-xs font-black px-2 py-0.5 rounded bg-slate-900 border border-slate-800" style="color:${st.isLimited ? st.color : '#64748b'}">${badgeLabel}</span><span class="text-[10px] font-black px-2 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-700">🔒 잠금</span></div><h3 class="font-black ${st.isLimited ? 'text-slate-200' : 'text-slate-400'} text-sm sm:text-base">${st.name}</h3><p class="text-[11px] text-slate-500 mt-1 line-clamp-2">${st.desc}</p></div><div class="space-y-2 pt-2 border-t border-slate-800/80"><div class="flex justify-between text-[11px]"><span class="text-slate-500">체력 배율: <b>${st.diffMult}x</b></span><span class="text-slate-500 font-bold">+${st.rewardGold} G</span></div><button onclick="showToast('${lockMsg}')" class="w-full py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 font-bold text-xs cursor-not-allowed">${st.isLimited ? '🔒 십이지신 블럭 장착 필요' : `🔒 STAGE ${st.id - 1} 클리어 필요`}</button></div>`;
+                    card.innerHTML = `<div><div class="flex items-center justify-between gap-1 mb-1.5"><span class="text-xs font-black px-2 py-0.5 rounded bg-slate-900 border border-slate-800" style="color:${st.isLimited ? st.color : '#64748b'}">${badgeLabel}</span><span class="text-[10px] font-black px-2 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-700">🔒 잠금</span></div><h3 class="font-black ${st.isLimited ? 'text-slate-200' : 'text-slate-400'} text-sm sm:text-base">${st.name}</h3><p class="text-[11px] text-slate-500 mt-1 line-clamp-2">${st.desc}</p></div><div class="space-y-2 pt-2 border-t border-slate-800/80"><div class="flex justify-between text-[11px]"><span class="text-slate-500">체력 배율: <b>${st.diffMult}x</b></span><span class="text-slate-500 font-bold">+${st.rewardGold} G</span></div><button onclick="showToast('${lockMsg}')" class="w-full py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 font-bold text-xs cursor-not-allowed">${st.requireGod ? '🔒 신 합성 블럭 장착 필요' : (st.isLimited ? '🔒 십이지신 블럭 장착 필요' : `🔒 STAGE ${st.id - 1} 클리어 필요`)}</button></div>`;
                 }
                 grid.appendChild(card);
             });
         }
+        function getOrCreateGodFusionRecipe(idA, idB) {
+            const gA = GOD_SYNTHESIS_LIST.find(x => x.id === idA);
+            const gB = GOD_SYNTHESIS_LIST.find(x => x.id === idB);
+            if (!gA || !gB) return null;
+            if (idA === idB) return BLOCK_RECIPES[idA];
+            const sortedIds = [idA, idB].sort();
+            const fusionKey = `gfusion_${sortedIds[0]}__${sortedIds[1]}`;
+            if (BLOCK_RECIPES[fusionKey]) return BLOCK_RECIPES[fusionKey];
+            const shortA = gA.name.split(' ')[0], shortB = gB.name.split(' ')[0];
+            const fusionRec = {
+                key: fusionKey, elemPair: [gA.elemPair[0], gB.elemPair[0]], isGodBlock: true,
+                emoji: `${gA.emoji}${gB.emoji}`, title: `${shortA}·${shortB} 융합신`,
+                name: `${shortA}·${shortB} 쌍신(雙神)`, rarity: 'mythic',
+                cost: Math.min(200, Math.round((gA.cost + gB.cost) * 0.56)),
+                dmg: Math.round((gA.dmg + gB.dmg) * 0.65),
+                fireRate: +(((gA.fireRate + gB.fireRate) / 2) * 1.08).toFixed(2),
+                range: +Math.max(gA.range, gB.range).toFixed(2),
+                type: gB.type, color: gB.color,
+                desc: `[융합 신격: ${shortA} + ${shortB}] ${gA.desc} 그리고 ${gB.desc}`
+            };
+            BLOCK_RECIPES[fusionKey] = fusionRec;
+            return fusionRec;
+        }
 
-        function renderLobbyCraftTab() {
-            document.getElementById('craft-unlocked-elem-cnt').textContent = appState.unlockedElements.length;
-            const palette = document.getElementById('lobby-element-palette');
+        function renderLobbyGodTab() {
+            const manaEl = document.getElementById('god-mana-count');
+            const infEl = document.getElementById('god-infinity-count');
+            const exBtn = document.getElementById('btn-god-exchange-inf');
+            if (manaEl) manaEl.textContent = appState.manaShards;
+            if (infEl) infEl.textContent = appState.infinityShards;
+            if (exBtn) exBtn.disabled = appState.manaShards < 10;
+
+            const palette = document.getElementById('god-palette-grid');
+            if (!palette) return;
             palette.innerHTML = '';
-            Object.values(ELEMENTS).forEach(el => {
-                const unlocked = appState.unlockedElements.includes(el.id);
+
+            GOD_SYNTHESIS_LIST.forEach(g => {
                 const btn = document.createElement('button');
-                btn.disabled = !unlocked;
-                btn.onclick = () => selectLobbyCraftElement(el.id);
-                btn.className = unlocked ? 'p-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 hover:border-purple-400 transition flex flex-col items-center text-center gap-1' : 'p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 opacity-45 cursor-not-allowed flex flex-col items-center text-center gap-1';
-                btn.innerHTML = unlocked ? `${renderElementSVG(el.id, 32)}<span class="text-xs font-black text-white">${el.name}</span>` : `<div class="w-8 h-8 rounded-full bg-slate-900 flex items-center justify-center text-xs text-slate-500">🔒</div><span class="text-xs font-bold text-slate-500">${el.name}</span>`;
+                btn.onclick = () => selectGodCraftGod(g.id);
+                btn.className = 'p-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 hover:border-amber-400 transition flex flex-col items-center text-center gap-1';
+                btn.innerHTML = `<div class="w-11 h-11 rounded-xl bg-slate-950 border-2 flex items-center justify-center text-2xl" style="border-color:${g.color}">${g.emoji}</div><span class="text-xs font-black text-white">${g.name.split(' ')[0]}</span><span class="text-[9px] text-amber-300 font-bold truncate w-full">${g.title}</span>`;
                 palette.appendChild(btn);
             });
 
             [0, 1].forEach(idx => {
-                const slot = document.getElementById(`lobby-craft-slot-${idx}`);
-                const elId = appState.lobbyCraftSlots[idx];
-                if (elId) {
-                    const el = ELEMENTS[elId];
-                    slot.className = 'w-20 h-20 rounded-2xl border-2 border-purple-400 bg-slate-900 flex flex-col items-center justify-center cursor-pointer transition scale-105';
-                    slot.innerHTML = `${renderElementSVG(elId, 36)}<span class="text-[11px] font-black text-white mt-0.5">${el.name}</span>`;
+                const slot = document.getElementById(`god-craft-slot-${idx}`);
+                const g = appState.godCraftSlots[idx] ? GOD_SYNTHESIS_LIST.find(x => x.id === appState.godCraftSlots[idx]) : null;
+                if (g) {
+                    slot.className = 'w-20 h-20 rounded-2xl border-2 border-amber-400 bg-slate-900 flex flex-col items-center justify-center cursor-pointer transition scale-105';
+                    slot.innerHTML = `<span class="text-3xl leading-none">${g.emoji}</span><span class="text-[10px] font-black text-amber-200 mt-1">${g.name.split(' ')[0]}</span>`;
                 } else {
-                    slot.className = 'w-20 h-20 rounded-2xl border-2 border-dashed border-slate-600 bg-slate-900/90 flex flex-col items-center justify-center cursor-pointer hover:border-slate-400 transition';
+                    slot.className = 'w-20 h-20 rounded-2xl border-2 border-dashed border-amber-500/50 bg-slate-900/90 flex flex-col items-center justify-center cursor-pointer hover:border-amber-300 transition';
+                    slot.innerHTML = `<span class="text-2xl text-slate-600">+</span><span class="text-[10px] text-slate-500 mt-1">신 ${idx + 1}</span>`;
+                }
+            });
+
+            const box = document.getElementById('god-craft-preview-box');
+            const execBtn = document.getElementById('btn-god-craft-exec');
+            const [g1, g2] = appState.godCraftSlots;
+            if (g1 && g2) {
+                const rec = getOrCreateGodFusionRecipe(g1, g2);
+                execBtn.disabled = !(appState.infinityShards >= 10 && appState.gold >= 1000);
+                box.innerHTML = `<div class="flex items-center gap-2.5 mb-1.5"><div class="w-11 h-11 rounded-xl bg-slate-900 border border-amber-400/70 flex items-center justify-center text-xl">${rec.emoji}</div><div class="text-left"><span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-amber-950 text-amber-200 border border-amber-400/60">${g1 === g2 ? '순수 올림포스 신' : '융합 쌍신(雙神)'}</span><div class="font-black text-amber-300 text-sm mt-0.5">${rec.name}</div></div></div><p class="text-[11px] text-slate-300 mt-1 leading-snug">${rec.desc}</p><div class="text-[11px] text-cyan-300 font-bold mt-2">공격력 ${rec.dmg} · 공속 ${rec.fireRate}/s · 사거리 ${rec.range}칸</div>`;
+            } else {
+                execBtn.disabled = true;
+                box.innerHTML = `<p class="text-xs text-slate-500">왼쪽에서 올림포스 신 2개를 선택하면 신격 융합 제단이 활성화됩니다.</p>`;
+            }
+        }
+
+        function selectGodCraftGod(godId) {
+            playSfx('click');
+            if (!appState.godCraftSlots[0]) appState.godCraftSlots[0] = godId;
+            else if (!appState.godCraftSlots[1]) appState.godCraftSlots[1] = godId;
+            else appState.godCraftSlots[1] = godId;
+            renderLobbyGodTab();
+        }
+        function clearGodCraftSlot(idx) { if (!appState.godCraftSlots[idx]) return; playSfx('click'); appState.godCraftSlots[idx] = null; renderLobbyGodTab(); }
+        function clearAllGodCraftSlots() { playSfx('click'); appState.godCraftSlots = [null, null]; renderLobbyGodTab(); }
+
+        function executeGodCraft() {
+            const [g1, g2] = appState.godCraftSlots;
+            if (!g1 || !g2) return;
+            if (appState.infinityShards < 10 || appState.gold < 1000) {
+                showToast('인피니티조각 10개와 1,000 G가 필요합니다!');
+                return;
+            }
+            const rec = getOrCreateGodFusionRecipe(g1, g2);
+            if (!rec) return;
+            playSfx('merge');
+            appState.infinityShards -= 10;
+            appState.gold -= 1000;
+            const newUid = `god_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+            appState.inventory.push({ uid: newUid, recipeKey: rec.key });
+            if (!appState.discoveredRecipes.includes(rec.key)) appState.discoveredRecipes.push(rec.key);
+            appState.equippedGodId = newUid;
+            saveGameToLocal(true, true);
+            renderLobbyAll();
+            showToast(`${rec.emoji} 신(神) '${rec.name}' 강림! 신 전용 슬롯에 자동 장착되었습니다.`);
+        }
+
+        function renderLobbyCraftTab() {
+            const unlockedEl = document.getElementById('craft-unlocked-elem-cnt');
+            if (unlockedEl) unlockedEl.textContent = appState.unlockedElements.length;
+            const palette = document.getElementById('lobby-element-palette');
+            if (palette) {
+                palette.innerHTML = '';
+                appState.unlockedElements.forEach(elId => {
+                    const el = ELEMENTS[elId];
+                    if (!el) return;
+                    const btn = document.createElement('button');
+                    btn.onclick = () => selectLobbyCraftElement(elId);
+                    btn.className = 'p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-purple-400 transition flex flex-col items-center gap-1';
+                    btn.innerHTML = `${renderElementSVG(elId, 28)}<span class="text-[11px] font-bold text-white">${el.name}</span>`;
+                    palette.appendChild(btn);
+                });
+            }
+
+            [0, 1].forEach(idx => {
+                const slot = document.getElementById(`lobby-craft-slot-${idx}`);
+                if (!slot) return;
+                const elId = appState.lobbyCraftSlots[idx];
+                if (elId && ELEMENTS[elId]) {
+                    slot.className = 'w-20 h-20 rounded-2xl border-2 border-purple-400 bg-slate-900 flex flex-col items-center justify-center cursor-pointer transition scale-105';
+                    slot.innerHTML = `${renderElementSVG(elId, 34)}<span class="text-[10px] font-black text-white mt-0.5">${ELEMENTS[elId].name}</span>`;
+                } else {
+                    slot.className = 'w-20 h-20 rounded-2xl border-2 border-dashed border-slate-600 bg-slate-900/90 flex flex-col items-center justify-center cursor-pointer';
                     slot.innerHTML = `<span class="text-2xl text-slate-600">+</span><span class="text-[10px] text-slate-500 mt-1">원소 ${idx + 1}</span>`;
                 }
             });
@@ -2081,10 +2258,13 @@
 
         function renderLobbyIndexTab() {
             const discCnt = appState.discoveredRecipes.length;
-            document.getElementById('index-progress-text').textContent = `${discCnt} / ${TOTAL_RECIPES_COUNT}`;
-            document.getElementById('index-progress-pct').textContent = Math.round((discCnt / TOTAL_RECIPES_COUNT) * 100);
+            const progEl = document.getElementById('index-progress-text');
+            if (progEl) progEl.textContent = `${discCnt} / ${TOTAL_RECIPES_COUNT}`;
+            const pctEl = document.getElementById('index-progress-pct');
+            if (pctEl) pctEl.textContent = Math.round((discCnt / TOTAL_RECIPES_COUNT) * 100);
             const keyword = (document.getElementById('idx-search-input')?.value || '').trim().toLowerCase();
             const grid = document.getElementById('block-index-grid');
+            if (!grid) return;
             grid.innerHTML = '';
             const filtered = Object.values(BLOCK_RECIPES).filter(rec => {
                 const isDisc = appState.discoveredRecipes.includes(rec.key);
@@ -2113,16 +2293,21 @@
         function renderLobbyShopTab() {
             const coinCost = 150 + appState.upgrades.startCoinLv * 120;
             const lifeCost = 150 + appState.upgrades.maxLifeLv * 120;
-            document.getElementById('upg-coin-lv').textContent = appState.upgrades.startCoinLv;
-            document.getElementById('upg-coin-total').textContent = 150 + appState.upgrades.startCoinLv * 25;
+            const coinLvEl = document.getElementById('upg-coin-lv');
+            if (coinLvEl) coinLvEl.textContent = appState.upgrades.startCoinLv;
+            const coinTotalEl = document.getElementById('upg-coin-total');
+            if (coinTotalEl) coinTotalEl.textContent = 150 + appState.upgrades.startCoinLv * 25;
             const btnCoin = document.getElementById('btn-buy-coin-upg');
-            btnCoin.textContent = `강화 (${coinCost} G)`; btnCoin.disabled = appState.gold < coinCost;
-            document.getElementById('upg-life-lv').textContent = appState.upgrades.maxLifeLv;
-            document.getElementById('upg-life-total').textContent = 20 + appState.upgrades.maxLifeLv * 5;
+            if (btnCoin) { btnCoin.textContent = `강화 (${coinCost} G)`; btnCoin.disabled = appState.gold < coinCost; }
+            const lifeLvEl = document.getElementById('upg-life-lv');
+            if (lifeLvEl) lifeLvEl.textContent = appState.upgrades.maxLifeLv;
+            const lifeTotalEl = document.getElementById('upg-life-total');
+            if (lifeTotalEl) lifeTotalEl.textContent = 20 + appState.upgrades.maxLifeLv * 5;
             const btnLife = document.getElementById('btn-buy-life-upg');
-            btnLife.textContent = `강화 (${lifeCost} G)`; btnLife.disabled = appState.gold < lifeCost;
+            if (btnLife) { btnLife.textContent = `강화 (${lifeCost} G)`; btnLife.disabled = appState.gold < lifeCost; }
 
             const grid = document.getElementById('shop-elements-grid');
+            if (!grid) return;
             grid.innerHTML = '';
             Object.values(ELEMENTS).filter(el => el.shopCost > 0).forEach(el => {
                 const owned = appState.unlockedElements.includes(el.id);
@@ -2157,13 +2342,13 @@
             document.getElementById('reset-sum-gold').textContent = `${appState.gold.toLocaleString()} G`;
             document.getElementById('reset-sum-elems').textContent = `${appState.unlockedElements.length} / 33`;
             document.getElementById('reset-sum-codex').textContent = `${appState.discoveredRecipes.length} / ${TOTAL_RECIPES_COUNT}`;
-            document.getElementById('reset-sum-stage').textContent = `${appState.clearedStages.filter(id => id <= 20).length} / 20`;
+            document.getElementById('reset-sum-stage').textContent = `${appState.clearedStages.filter(id => id <= 25).length} / 25`;
             document.getElementById('modal-reset-confirm').classList.remove('hidden');
         }
         function closeResetConfirmModal() { playSfx('click'); document.getElementById('modal-reset-confirm').classList.add('hidden'); }
         function executeFullDataReset() {
             try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-            appState.gold = 450; appState.manaShards = 3;
+            appState.gold = 450; appState.manaShards = 3; appState.infinityShards = 0; appState.equippedGodId = null;
             appState.unlockedElements = ['fire', 'water', 'grass', 'wind', 'soul', 'holy', 'steam', 'sand', 'chaos'];
             appState.discoveredRecipes = [...STARTER_BLOCKS]; appState.clearedStages = [];
             appState.upgrades = { startCoinLv: 0, maxLifeLv: 0 }; appState.savedBattle = null;
@@ -2332,6 +2517,7 @@
 
         function enterStageBattle(stageId, resumeData = null) {
             const targetSt = STAGES.find(s => s.id === stageId);
+            if (targetSt?.requireGod && !hasEquippedGodBlock()) { showToast('해당 한정 스테이지는 신 전용 슬롯에 [신(神) 합성 블럭]이 장착되어 있어야 합니다!'); return; }
             if (targetSt?.isLimited && !hasEquippedZodiacBlock()) { showToast('한정 스테이지는 전투 덱에 [십이지신 합성 블럭]이 장착되어 있어야 합니다!'); return; }
             if (!isStageUnlocked(stageId)) { showToast(`STAGE ${stageId - 1} 성역을 먼저 클리어해야 도전할 수 있습니다!`); return; }
             if (appState.equippedIds.length === 0) { showToast('최소 1개 이상의 블럭을 전투 덱에 편성하세요!'); return; }
@@ -2369,8 +2555,10 @@
             document.getElementById('battle-max-wave-label').textContent = `/ ${battleMaxWave}`;
             document.getElementById('mp-battle-hud')?.classList.toggle('hidden', !isMpBattle);
             document.getElementById('battle-rail-badge').textContent = `레일 #${String(chosenRail.id).padStart(2, '0')} · ${chosenRail.name}`;
-            document.getElementById('bt-diff-mult').textContent = `${stageObj.diffMult}x`;
-            document.getElementById('bt-clear-reward').textContent = `${stageObj.rewardGold} G`;
+            const elDiffMult = document.getElementById('bt-diff-mult');
+            if (elDiffMult) elDiffMult.textContent = `${stageObj.diffMult}x`;
+            const elClearReward = document.getElementById('bt-clear-reward');
+            if (elClearReward) elClearReward.textContent = `${stageObj.rewardGold} G`;
             document.getElementById('btn-auto-wave').textContent = window.battle.autoWave ? '자동: ON' : '자동: OFF';
             document.getElementById('btn-battle-speed').textContent = `${window.battle.speed}x 배속`;
 
@@ -2395,23 +2583,25 @@
             waveBtn.disabled = window.battle.waveInProgress;
             waveBtn.textContent = window.battle.waveInProgress ? `WAVE ${window.battle.wave} 진행 중` : `WAVE ${window.battle.wave} 시작`;
             document.getElementById('battle-boss-badge').classList.toggle('hidden', window.battle.wave % 10 !== 0);
-            document.getElementById('bt-hp-scale').textContent = `${Math.round(stageObj.diffMult * Math.pow(1.132, window.battle.wave - 1) * 100)}%`;
-            document.getElementById('bt-enemies-left').textContent = window.battle.spawnQueue.length + window.battle.enemies.length;
+            const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            const setDisabled = (id, val) => { const el = document.getElementById(id); if (el) el.disabled = val; };
+            setText('bt-hp-scale', `${Math.round(stageObj.diffMult * Math.pow(1.132, window.battle.wave - 1) * 100)}%`);
+            setText('bt-enemies-left', window.battle.spawnQueue.length + window.battle.enemies.length);
 
             const atkCost = 80 + window.battle.globalAtkLv * 65;
             const spdCost = 100 + window.battle.globalSpdLv * 80;
             const meteorCost = 150 + window.battle.meteorUsedCount * 75;
-            document.getElementById('bt-global-atk-pct').textContent = `+${window.battle.globalAtkLv * 15}%`;
-            document.getElementById('bt-global-spd-pct').textContent = `+${window.battle.globalSpdLv * 10}%`;
-            document.getElementById('bt-global-crit-pct').textContent = `+${window.battle.globalSpdLv * 3}%`;
-            document.getElementById('bt-atk-lv').textContent = window.battle.globalAtkLv;
-            document.getElementById('bt-atk-cost').textContent = `${atkCost} 코인`;
-            document.getElementById('btn-bt-global-atk').disabled = window.battle.coins < atkCost;
-            document.getElementById('bt-spd-lv').textContent = window.battle.globalSpdLv;
-            document.getElementById('bt-spd-cost').textContent = `${spdCost} 코인`;
-            document.getElementById('btn-bt-global-spd').disabled = window.battle.coins < spdCost;
-            document.getElementById('bt-meteor-cost').textContent = `${meteorCost} 코인`;
-            document.getElementById('btn-bt-meteor').disabled = window.battle.coins < meteorCost || window.battle.enemies.length === 0;
+            setText('bt-global-atk-pct', `+${window.battle.globalAtkLv * 15}%`);
+            setText('bt-global-spd-pct', `+${window.battle.globalSpdLv * 10}%`);
+            setText('bt-global-crit-pct', `+${window.battle.globalSpdLv * 3}%`);
+            setText('bt-atk-lv', window.battle.globalAtkLv);
+            setText('bt-atk-cost', `${atkCost} 코인`);
+            setDisabled('btn-bt-global-atk', window.battle.coins < atkCost);
+            setText('bt-spd-lv', window.battle.globalSpdLv);
+            setText('bt-spd-cost', `${spdCost} 코인`);
+            setDisabled('btn-bt-global-spd', window.battle.coins < spdCost);
+            setText('bt-meteor-cost', `${meteorCost} 코인`);
+            setDisabled('btn-bt-meteor', window.battle.coins < meteorCost || window.battle.enemies.length === 0);
             if (refreshDeckBar) renderBattleDeckBar();
         }
 
@@ -2437,6 +2627,7 @@
 
         function renderBattleDeckBar() {
             const bar = document.getElementById('battle-deck-bar');
+            const godBar = document.getElementById('battle-god-slot-bar');
             document.getElementById('btn-deselect-deck').classList.toggle('hidden', window.battle.selectedDeckIdx === null);
             bar.innerHTML = '';
             for (let i = 0; i < 10; i++) {
@@ -2452,6 +2643,17 @@
                     slot.disabled = true; slot.className = 'p-1.5 rounded-xl border border-dashed border-slate-800 bg-slate-950/40 flex items-center justify-center min-h-[68px] text-[9px] text-slate-600'; slot.textContent = '빈 슬롯';
                 }
                 bar.appendChild(slot);
+            }
+
+            if (godBar) {
+                const godItem = appState.inventory.find(it => it.uid === appState.equippedGodId);
+                if (godItem && BLOCK_RECIPES[godItem.recipeKey]) {
+                    const gRec = BLOCK_RECIPES[godItem.recipeKey];
+                    const isSelected = window.battle.selectedDeckIdx === 'god', canAfford = window.battle.coins >= gRec.cost;
+                    godBar.innerHTML = `<button onclick="selectBattleDeckSlot('god')" class="w-full h-full min-h-[68px] p-1.5 rounded-xl bg-gradient-to-br from-amber-950 via-slate-900 to-purple-950 border-2 flex flex-col items-center justify-between transition ${isSelected ? 'selected-deck-card border-amber-300' : (canAfford ? 'border-amber-400/80 hover:border-yellow-300' : 'border-slate-700 opacity-55')}"><span class="text-xl leading-none">${gRec.emoji}</span><span class="text-[9px] font-black text-amber-200 truncate w-full">${gRec.name.split(' ')[0]}</span><span class="text-[10px] font-black ${canAfford ? 'text-amber-300' : 'text-rose-400'}">${gRec.cost}</span></button>`;
+                } else {
+                    godBar.innerHTML = `<div class="w-full h-full min-h-[68px] p-1.5 rounded-xl border-2 border-dashed border-amber-500/35 bg-slate-950/40 flex flex-col items-center justify-center text-[9px] text-amber-400/60 font-bold"><span>⚡ 신 전용</span><span>비어 있음</span></div>`;
+                }
             }
         }
         function selectBattleDeckSlot(idx) { playSfx('click'); window.battle.selectedDeckIdx = window.battle.selectedDeckIdx === idx ? null : idx; if (window.battle.selectedDeckIdx !== null) window.battle.selectedTowerUid = null; renderBattleDeckBar(); renderBattleInspector(); }
@@ -2481,6 +2683,7 @@
 
         function renderBattleInspector() {
             const emptyEl = document.getElementById('bt-insp-empty'), detailEl = document.getElementById('bt-insp-detail');
+            if (!emptyEl || !detailEl) return;
             const tw = window.battle.towers.find(t => t.uid === window.battle.selectedTowerUid);
             if (!tw) { emptyEl.classList.remove('hidden'); detailEl.classList.add('hidden'); return; }
             emptyEl.classList.add('hidden'); detailEl.classList.remove('hidden');
@@ -2608,7 +2811,9 @@
         function handleBattleGridClick(c, r) {
             const existing = window.battle.towers.find(t => t.c === c && t.r === r);
             if (window.battle.selectedDeckIdx !== null) {
-                const invItem = appState.inventory.find(it => it.uid === appState.equippedIds[window.battle.selectedDeckIdx]);
+                const invItem = window.battle.selectedDeckIdx === 'god'
+                    ? appState.inventory.find(it => it.uid === appState.equippedGodId)
+                    : appState.inventory.find(it => it.uid === appState.equippedIds[window.battle.selectedDeckIdx]);
                 const rec = invItem ? BLOCK_RECIPES[invItem.recipeKey] : null;
                 if (!rec) return;
                 if (window.battle.coins < rec.cost) { showToast(`전투 코인이 부족합니다! (필요: ${rec.cost} 코인)`); return; }
@@ -2770,6 +2975,18 @@
         function spawnBattleParticles(c, r, color, count) { for (let i = 0; i < Math.min(count, 20); i++) { const ang = Math.random() * Math.PI * 2, spd = 0.6 + Math.random() * 2.2; window.battle.particles.push({ c, r, vc: Math.cos(ang) * spd, vr: Math.sin(ang) * spd, color, size: 2.2 + Math.random() * 2.8, alpha: 1 }); } }
         function addBattleFloatingText(c, r, text, color) { if (window.battle.floatingTexts.length < 20) window.battle.floatingTexts.push({ c, r, text, color, alpha: 1 }); }
 
+        const _blockSvgImageCache = {};
+        function getBlockSvgCanvasImage(rec, star = 1) {
+            if (!rec) return null;
+            const cacheKey = `${rec.key}__s${star}`;
+            if (_blockSvgImageCache[cacheKey]) return _blockSvgImageCache[cacheKey];
+            const svgMarkup = renderBlockSVG(rec, 96, star);
+            const img = new Image();
+            img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup);
+            _blockSvgImageCache[cacheKey] = img;
+            return img;
+        }
+
         function renderBattleCanvas() {
             if (!window.battle.active) return;
             const w = COLS * bTileSize, h = ROWS * bTileSize;
@@ -2777,43 +2994,246 @@
             const nowTime = window.battle.animTime || 0;
             bCtx.clearRect(0, 0, w, h);
 
+            // 1. 고퀄리티 타일 & 몬스터 이동 통로 렌더링
             for (let r = 0; r < ROWS; r++) {
                 for (let c = 0; c < COLS; c++) {
                     const cell = window.battle.mapGrid[r][c], x = c * bTileSize, y = r * bTileSize;
                     if (cell === 0) {
-                        bCtx.fillStyle = (r + c) % 2 === 0 ? theme.grassA : theme.grassB; bCtx.fillRect(x, y, bTileSize, bTileSize);
-                        bCtx.strokeStyle = theme.grassStroke; bCtx.strokeRect(x + 0.5, y + 0.5, bTileSize - 1, bTileSize - 1);
+                        bCtx.fillStyle = (r + c) % 2 === 0 ? theme.grassA : theme.grassB;
+                        bCtx.fillRect(x, y, bTileSize, bTileSize);
+                        bCtx.strokeStyle = theme.grassStroke;
+                        bCtx.lineWidth = 1;
+                        bCtx.strokeRect(x + 0.5, y + 0.5, bTileSize - 1, bTileSize - 1);
+                        bCtx.fillStyle = 'rgba(255,255,255,0.04)';
+                        bCtx.fillRect(x + 3, y + 3, 2, 2);
+                        bCtx.fillRect(x + bTileSize - 5, y + bTileSize - 5, 2, 2);
                     } else {
-                        bCtx.fillStyle = theme.road; bCtx.fillRect(x, y, bTileSize, bTileSize);
-                        if (cell === 2) { bCtx.fillStyle = 'rgba(168,85,247,0.32)'; bCtx.fillRect(x, y, bTileSize, bTileSize); drawCanvasLabel('SPAWN', x + bTileSize / 2, y + bTileSize / 2, bTileSize * 0.2, '#e9d5ff'); }
-                        else if (cell === 3) { bCtx.fillStyle = 'rgba(244,63,94,0.35)'; bCtx.fillRect(x, y, bTileSize, bTileSize); drawCanvasLabel('CORE', x + bTileSize / 2, y + bTileSize / 2, bTileSize * 0.22, '#fecdd3'); }
+                        bCtx.fillStyle = theme.road;
+                        bCtx.fillRect(x, y, bTileSize, bTileSize);
+                        bCtx.strokeStyle = 'rgba(255,255,255,0.07)';
+                        bCtx.strokeRect(x + 1.5, y + 1.5, bTileSize - 3, bTileSize - 3);
                     }
                 }
             }
 
-            window.battle.hazardZones.forEach(hz => { bCtx.save(); bCtx.globalAlpha = Math.min(0.42, hz.life * 0.15); bCtx.fillStyle = hz.color; bCtx.beginPath(); bCtx.arc((hz.c + 0.5) * bTileSize, (hz.r + 0.5) * bTileSize, hz.radius * bTileSize, 0, Math.PI * 2); bCtx.fill(); bCtx.restore(); });
+            // 에너지 레일 (이동 통로 중앙 글로우 라인 & 흐름 효과)
+            if (window.battle.waypoints.length >= 2) {
+                bCtx.save();
+                bCtx.lineCap = 'round';
+                bCtx.lineJoin = 'round';
+                bCtx.strokeStyle = theme.roadGlow;
+                bCtx.globalAlpha = 0.25;
+                bCtx.lineWidth = bTileSize * 0.42;
+                bCtx.beginPath();
+                window.battle.waypoints.forEach((wp, i) => {
+                    const px = (wp.c + 0.5) * bTileSize, py = (wp.r + 0.5) * bTileSize;
+                    if (i === 0) bCtx.moveTo(px, py); else bCtx.lineTo(px, py);
+                });
+                bCtx.stroke();
 
+                bCtx.globalAlpha = 0.65;
+                bCtx.strokeStyle = theme.roadAccent;
+                bCtx.lineWidth = 2.2;
+                bCtx.setLineDash([8, 12]);
+                bCtx.lineDashOffset = -nowTime * 36;
+                bCtx.stroke();
+                bCtx.setLineDash([]);
+                bCtx.restore();
+
+                const sWp = window.battle.waypoints[0], eWp = window.battle.waypoints[window.battle.waypoints.length - 1];
+                const sx = (sWp.c + 0.5) * bTileSize, sy = (sWp.r + 0.5) * bTileSize;
+                const ex = (eWp.c + 0.5) * bTileSize, ey = (eWp.r + 0.5) * bTileSize;
+
+                // 몬스터 스폰 포털 (보라/붉은색 회전 마법진 + 라벨)
+                bCtx.save();
+                bCtx.fillStyle = 'rgba(244, 63, 94, 0.22)';
+                bCtx.beginPath(); bCtx.arc(sx, sy, bTileSize * 0.42, 0, Math.PI * 2); bCtx.fill();
+                bCtx.strokeStyle = '#f43f5e'; bCtx.lineWidth = 2.8;
+                bCtx.beginPath(); bCtx.arc(sx, sy, bTileSize * 0.36, nowTime * 2.2, nowTime * 2.2 + Math.PI * 1.45); bCtx.stroke();
+                bCtx.strokeStyle = '#c084fc'; bCtx.lineWidth = 2;
+                bCtx.beginPath(); bCtx.arc(sx, sy, bTileSize * 0.25, -nowTime * 2.8, -nowTime * 2.8 + Math.PI * 1.3); bCtx.stroke();
+                bCtx.restore();
+                drawCanvasLabel('스폰', sx, sy, Math.max(10, bTileSize * 0.22), '#fda4af', 1);
+
+                // 우리 기지 / 성역 코어 (하늘/황금색 수호 마법진 + 라벨)
+                bCtx.save();
+                bCtx.fillStyle = 'rgba(56, 189, 248, 0.24)';
+                bCtx.beginPath(); bCtx.arc(ex, ey, bTileSize * 0.42, 0, Math.PI * 2); bCtx.fill();
+                bCtx.strokeStyle = '#38bdf8'; bCtx.lineWidth = 2.8;
+                bCtx.beginPath(); bCtx.arc(ex, ey, bTileSize * 0.36, -nowTime * 1.8, -nowTime * 1.8 + Math.PI * 1.45); bCtx.stroke();
+                bCtx.strokeStyle = '#fde047'; bCtx.lineWidth = 2;
+                bCtx.beginPath(); bCtx.arc(ex, ey, bTileSize * 0.25, nowTime * 2.4, nowTime * 2.4 + Math.PI * 1.3); bCtx.stroke();
+                bCtx.restore();
+                drawCanvasLabel('기지', ex, ey, Math.max(10, bTileSize * 0.22), '#fef08a', 1);
+            }
+
+            // 2. 개성별 고퀄리티 블럭(타워) 직접 렌더링 (100% 즉시 표시)
             window.battle.towers.forEach(tw => {
                 const rec = BLOCK_RECIPES[tw.recipeKey]; if (!rec) return;
-                const cx = (tw.c + 0.5) * bTileSize, cy = (tw.r + 0.5) * bTileSize, sz = bTileSize * 0.8;
-                bCtx.save(); bCtx.translate(cx, cy);
-                bCtx.fillStyle = '#0f172a'; bCtx.strokeStyle = tw.uid === window.battle.selectedTowerUid ? '#facc15' : (rec.color || '#38bdf8'); bCtx.lineWidth = 2.4;
-                bCtx.fillRect(-sz / 2, -sz / 2, sz, sz); bCtx.strokeRect(-sz / 2, -sz / 2, sz, sz);
-                bCtx.fillStyle = rec.color || '#38bdf8'; bCtx.beginPath(); bCtx.arc(0, 0, sz * 0.22, 0, Math.PI * 2); bCtx.fill();
-                if (tw.star > 1) drawCanvasLabel('★'.repeat(tw.star), 0, sz * 0.3, bTileSize * 0.16, '#fde047');
+                const cx = (tw.c + 0.5) * bTileSize, cy = (tw.r + 0.5) * bTileSize, sz = bTileSize * (0.86 + (tw.pulseAnim || 0) * 0.08);
+                const c1 = ELEMENTS[rec.elemPair?.[0]]?.color || rec.color || '#38bdf8';
+                const c2 = ELEMENTS[rec.elemPair?.[1]]?.color || '#facc15';
+                const half = sz / 2;
+
+                bCtx.save();
+                bCtx.translate(cx, cy);
+
+                // 입체 그림자
+                bCtx.fillStyle = 'rgba(0,0,0,0.52)';
+                bCtx.beginPath(); bCtx.roundRect(-half + 2, -half + 4, sz, sz, 9); bCtx.fill();
+
+                // 신화 / 신(神) 전용 회전 오라
+                if (rec.isGodBlock || rec.rarity === 'mythic') {
+                    bCtx.strokeStyle = c1;
+                    bCtx.globalAlpha = 0.55 + Math.sin(nowTime * 5) * 0.25;
+                    bCtx.lineWidth = 2.4;
+                    bCtx.beginPath(); bCtx.arc(0, 0, sz * 0.57, nowTime, nowTime + Math.PI * 1.45); bCtx.stroke();
+                    bCtx.globalAlpha = 1;
+                }
+
+                // 블럭 베이스 배경 그라디언트
+                const bodyGrad = bCtx.createLinearGradient(-half, -half, half, half);
+                bodyGrad.addColorStop(0, '#1e293b');
+                bodyGrad.addColorStop(1, '#050811');
+                bCtx.fillStyle = bodyGrad;
+                bCtx.beginPath(); bCtx.roundRect(-half, -half, sz, sz, 9); bCtx.fill();
+
+                // 원소 조합 듀얼 테두리
+                const borderGrad = bCtx.createLinearGradient(-half, -half, half, half);
+                borderGrad.addColorStop(0, c1);
+                borderGrad.addColorStop(1, c2);
+                bCtx.strokeStyle = tw.uid === window.battle.selectedTowerUid ? '#facc15' : borderGrad;
+                bCtx.lineWidth = tw.uid === window.battle.selectedTowerUid ? 3 : 2.2;
+                bCtx.beginPath(); bCtx.roundRect(-half, -half, sz, sz, 9); bCtx.stroke();
+
+                // 내부 글로우
+                const radGlow = bCtx.createRadialGradient(0, 0, 2, 0, 0, half * 0.9);
+                radGlow.addColorStop(0, c1);
+                radGlow.addColorStop(1, 'rgba(0,0,0,0)');
+                bCtx.globalAlpha = 0.28;
+                bCtx.fillStyle = radGlow;
+                bCtx.beginPath(); bCtx.roundRect(-half + 2, -half + 2, sz - 4, sz - 4, 7); bCtx.fill();
+                bCtx.globalAlpha = 1;
+
+                // 타입별 고유 코어 심볼
+                const t = rec.type;
+                const coreR = sz * 0.30;
+                if ((rec.isGodBlock || rec.isZodiacBlock) && rec.emoji) {
+                    bCtx.font = `${Math.round(sz * 0.50)}px "Noto Sans KR", sans-serif`;
+                    bCtx.textAlign = 'center';
+                    bCtx.textBaseline = 'middle';
+                    bCtx.fillText(rec.emoji, 0, 1);
+                } else if (t === 'sniper' || t === 'holy_laser') {
+                    // 다이아몬드 + 십자 조준선
+                    bCtx.strokeStyle = c2; bCtx.lineWidth = 1.3;
+                    bCtx.beginPath(); bCtx.moveTo(0, -coreR * 1.25); bCtx.lineTo(0, coreR * 1.25); bCtx.moveTo(-coreR * 1.25, 0); bCtx.lineTo(coreR * 1.25, 0); bCtx.stroke();
+                    bCtx.fillStyle = c1; bCtx.strokeStyle = '#ffffff'; bCtx.lineWidth = 1.4;
+                    bCtx.beginPath(); bCtx.moveTo(0, -coreR); bCtx.lineTo(coreR * 0.85, 0); bCtx.lineTo(0, coreR); bCtx.lineTo(-coreR * 0.85, 0); bCtx.closePath(); bCtx.fill(); bCtx.stroke();
+                    bCtx.fillStyle = '#ffffff'; bCtx.beginPath(); bCtx.arc(0, 0, coreR * 0.28, 0, Math.PI * 2); bCtx.fill();
+                } else if (t === 'nuclear_fallout' || t === 'splash_burn' || t === 'hazard_zone') {
+                    // 육각형 반응로 코어
+                    bCtx.fillStyle = c1; bCtx.strokeStyle = '#fef08a'; bCtx.lineWidth = 1.5;
+                    bCtx.beginPath();
+                    for (let k = 0; k < 6; k++) {
+                        const a = (Math.PI / 3) * k;
+                        const px = Math.cos(a) * coreR, py = Math.sin(a) * coreR;
+                        if (k === 0) bCtx.moveTo(px, py); else bCtx.lineTo(px, py);
+                    }
+                    bCtx.closePath(); bCtx.fill(); bCtx.stroke();
+                    bCtx.fillStyle = '#050811'; bCtx.beginPath(); bCtx.arc(0, 0, coreR * 0.45, 0, Math.PI * 2); bCtx.fill();
+                    bCtx.fillStyle = '#fef9c3'; bCtx.beginPath(); bCtx.arc(0, 0, coreR * 0.24, 0, Math.PI * 2); bCtx.fill();
+                } else if (t === 'chain_stun' || t === 'multi_scatter') {
+                    // 8각 번개 별 코어
+                    bCtx.fillStyle = c1; bCtx.strokeStyle = '#ffffff'; bCtx.lineWidth = 1.2;
+                    bCtx.beginPath();
+                    for (let k = 0; k < 8; k++) {
+                        const a = (Math.PI / 4) * k;
+                        const rr = k % 2 === 0 ? coreR * 1.12 : coreR * 0.48;
+                        const px = Math.cos(a) * rr, py = Math.sin(a) * rr;
+                        if (k === 0) bCtx.moveTo(px, py); else bCtx.lineTo(px, py);
+                    }
+                    bCtx.closePath(); bCtx.fill(); bCtx.stroke();
+                } else if (t === 'gravity_pull' || t === 'chrono_stasis') {
+                    // 교차 행성 궤도
+                    bCtx.strokeStyle = c1; bCtx.lineWidth = 1.8;
+                    bCtx.beginPath(); bCtx.ellipse(0, 0, coreR * 1.15, coreR * 0.42, -0.5, 0, Math.PI * 2); bCtx.stroke();
+                    bCtx.strokeStyle = '#ffffff'; bCtx.lineWidth = 1.4;
+                    bCtx.beginPath(); bCtx.ellipse(0, 0, coreR * 1.15, coreR * 0.42, 0.5, 0, Math.PI * 2); bCtx.stroke();
+                    bCtx.fillStyle = '#04070f'; bCtx.strokeStyle = '#facc15'; bCtx.lineWidth = 1.6;
+                    bCtx.beginPath(); bCtx.arc(0, 0, coreR * 0.42, 0, Math.PI * 2); bCtx.fill(); bCtx.stroke();
+                } else {
+                    // 듀얼 크리스탈 코어 (기본/둔화/오라/방어파쇄)
+                    bCtx.fillStyle = c1; bCtx.strokeStyle = '#ffffff'; bCtx.lineWidth = 1.4;
+                    bCtx.beginPath(); bCtx.roundRect(-coreR * 0.85, -coreR * 0.85, coreR * 1.7, coreR * 1.7, 5); bCtx.fill(); bCtx.stroke();
+                    bCtx.fillStyle = '#050811'; bCtx.beginPath(); bCtx.arc(0, 0, coreR * 0.48, 0, Math.PI * 2); bCtx.fill();
+                    bCtx.fillStyle = c2; bCtx.beginPath(); bCtx.arc(0, 0, coreR * 0.28, 0, Math.PI * 2); bCtx.fill();
+                }
+
+                // 성급(★) 배지
+                if (tw.star > 1) {
+                    bCtx.fillStyle = 'rgba(4,7,15,0.92)';
+                    bCtx.beginPath(); bCtx.roundRect(-half + 4, half - 12, sz - 8, 10, 3); bCtx.fill();
+                    bCtx.fillStyle = '#fde047';
+                    bCtx.font = `900 ${Math.max(8, Math.round(sz * 0.19))}px "Noto Sans KR"`;
+                    bCtx.textAlign = 'center';
+                    bCtx.textBaseline = 'middle';
+                    bCtx.fillText('★'.repeat(Math.min(5, tw.star)), 0, half - 7);
+                }
+
                 bCtx.restore();
             });
 
+            // 3. 고퀄리티 몬스터 렌더링 (종별 전용 실루엣 & 그림자)
             window.battle.enemies.forEach(en => {
-                const cx = (en.c + 0.5) * bTileSize, cy = (en.r + 0.5) * bTileSize, rad = bTileSize * (en.isBoss ? 0.36 : 0.23);
-                bCtx.fillStyle = en.hitFlash > 0 ? '#fff' : en.color; bCtx.beginPath(); bCtx.arc(cx, cy, rad, 0, Math.PI * 2); bCtx.fill();
-                const bw = bTileSize * (en.isBoss ? 0.9 : 0.6);
-                bCtx.fillStyle = '#000'; bCtx.fillRect(cx - bw / 2, cy - rad - 7, bw, 4);
-                bCtx.fillStyle = en.isBoss ? '#f43f5e' : '#38bdf8'; bCtx.fillRect(cx - bw / 2, cy - rad - 7, bw * Math.max(0, en.hp / en.maxHp), 4);
+                const cx = (en.c + 0.5) * bTileSize, cy = (en.r + 0.5) * bTileSize, rad = bTileSize * (en.isBoss ? 0.36 : 0.24);
+                bCtx.save();
+                bCtx.translate(cx, cy);
+
+                bCtx.fillStyle = 'rgba(0,0,0,0.45)';
+                bCtx.beginPath(); bCtx.ellipse(0, rad * 0.72, rad * 0.9, rad * 0.42, 0, 0, Math.PI * 2); bCtx.fill();
+
+                if (en.isBoss) {
+                    bCtx.strokeStyle = '#f43f5e'; bCtx.lineWidth = 2;
+                    bCtx.beginPath(); bCtx.arc(0, 0, rad * 1.25, nowTime * 2, nowTime * 2 + Math.PI * 1.5); bCtx.stroke();
+                }
+
+                bCtx.fillStyle = en.hitFlash > 0 ? '#ffffff' : en.color;
+                bCtx.strokeStyle = '#0f172a';
+                bCtx.lineWidth = 2;
+                bCtx.beginPath();
+                if (en.kind === 'assassin') {
+                    bCtx.moveTo(0, -rad * 1.15); bCtx.lineTo(rad, 0); bCtx.lineTo(0, rad * 1.15); bCtx.lineTo(-rad, 0); bCtx.closePath();
+                } else if (en.kind === 'hydra' || en.isBoss) {
+                    for (let k = 0; k < 6; k++) {
+                        const a = (Math.PI / 3) * k + (en.isBoss ? nowTime : 0);
+                        const px = Math.cos(a) * rad, py = Math.sin(a) * rad;
+                        if (k === 0) bCtx.moveTo(px, py); else bCtx.lineTo(px, py);
+                    }
+                    bCtx.closePath();
+                } else {
+                    bCtx.arc(0, 0, rad, 0, Math.PI * 2);
+                }
+                bCtx.fill(); bCtx.stroke();
+
+                // 코어 눈빛
+                bCtx.fillStyle = en.isBoss ? '#fef08a' : '#f8fafc';
+                bCtx.beginPath(); bCtx.arc(-rad * 0.28, -rad * 0.1, rad * 0.14, 0, Math.PI * 2); bCtx.arc(rad * 0.28, -rad * 0.1, rad * 0.14, 0, Math.PI * 2); bCtx.fill();
+
+                const bw = bTileSize * (en.isBoss ? 0.95 : 0.65);
+                bCtx.fillStyle = 'rgba(0,0,0,0.8)'; bCtx.fillRect(-bw / 2, -rad - 9, bw, 5);
+                bCtx.fillStyle = en.isBoss ? '#f43f5e' : '#38bdf8'; bCtx.fillRect(-bw / 2 + 1, -rad - 8, (bw - 2) * Math.max(0, en.hp / en.maxHp), 3);
+                bCtx.restore();
             });
 
-            window.battle.projectiles.forEach(p => { bCtx.fillStyle = p.color; bCtx.beginPath(); bCtx.arc((p.c + 0.5) * bTileSize, (p.r + 0.5) * bTileSize, bTileSize * 0.1, 0, Math.PI * 2); bCtx.fill(); });
-            window.battle.shockwaves.forEach(sw => { bCtx.save(); bCtx.globalAlpha = Math.max(0, 1 - sw.progress); bCtx.strokeStyle = sw.color; bCtx.lineWidth = 2.5; bCtx.beginPath(); bCtx.arc((sw.c + 0.5) * bTileSize, (sw.r + 0.5) * bTileSize, sw.maxRadius * sw.progress * bTileSize, 0, Math.PI * 2); bCtx.stroke(); bCtx.restore(); });
+            window.battle.projectiles.forEach(p => {
+                bCtx.save();
+                bCtx.shadowColor = p.color; bCtx.shadowBlur = 8;
+                bCtx.fillStyle = '#ffffff';
+                bCtx.beginPath(); bCtx.arc((p.c + 0.5) * bTileSize, (p.r + 0.5) * bTileSize, bTileSize * 0.09, 0, Math.PI * 2); bCtx.fill();
+                bCtx.strokeStyle = p.color; bCtx.lineWidth = 2; bCtx.stroke();
+                bCtx.restore();
+            });
+            window.battle.shockwaves.forEach(sw => { bCtx.save(); bCtx.globalAlpha = Math.max(0, 1 - sw.progress); bCtx.strokeStyle = sw.color; bCtx.lineWidth = 3; bCtx.beginPath(); bCtx.arc((sw.c + 0.5) * bTileSize, (sw.r + 0.5) * bTileSize, sw.maxRadius * sw.progress * bTileSize, 0, Math.PI * 2); bCtx.stroke(); bCtx.restore(); });
             window.battle.particles.forEach(pt => { bCtx.save(); bCtx.globalAlpha = Math.max(0, pt.alpha); bCtx.fillStyle = pt.color; bCtx.beginPath(); bCtx.arc((pt.c + 0.5) * bTileSize, (pt.r + 0.5) * bTileSize, pt.size, 0, Math.PI * 2); bCtx.fill(); bCtx.restore(); });
             window.battle.floatingTexts.forEach(ft => drawCanvasLabel(ft.text, (ft.c + 0.5) * bTileSize, (ft.r + 0.5) * bTileSize, Math.max(10, bTileSize * 0.22), ft.color, ft.alpha));
         }
@@ -2837,7 +3257,7 @@
                 }
                 if (!appState.clearedStages.includes(stageObj.id)) {
                     appState.clearedStages.push(stageObj.id); appState.manaShards += 1; gotFirstClearMana = true;
-                    if (!stageObj.isLimited && stageObj.id < 20) unlockedNextStage = STAGES.find(s => s.id === stageObj.id + 1) || null;
+                    if (!stageObj.isLimited && stageObj.id < 25) unlockedNextStage = STAGES.find(s => s.id === stageObj.id + 1) || null;
                 }
             } else { playSfx('hit'); earnedGold += Math.floor(window.battle.wave * 2); }
             appState.gold += earnedGold; saveGameToLocal(true);
@@ -2848,7 +3268,7 @@
             document.getElementById('end-mana-bonus-line').classList.toggle('hidden', !gotFirstClearMana);
             const unlockBanner = document.getElementById('end-next-unlock-banner'), nextBtn = document.getElementById('btn-end-next-stage');
             const nextId = stageObj.id + 1;
-            if (victory && !stageObj.isLimited && nextId <= 20 && isStageUnlocked(nextId)) {
+            if (victory && !stageObj.isLimited && nextId <= 25 && isStageUnlocked(nextId)) {
                 pendingNextStageId = nextId;
                 unlockBanner.classList.toggle('hidden', !unlockedNextStage);
                 if (unlockedNextStage) unlockBanner.textContent = `🔓 신규 성역 해금: STAGE ${nextId}. ${unlockedNextStage.name}`;
