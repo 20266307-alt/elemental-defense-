@@ -117,14 +117,6 @@
                         <span id="lobby-autosave-text">로컬 자동 저장</span>
                     </div>
 
-                    <button onclick="manualSaveGame()" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 border border-emerald-400/60 text-xs font-black text-white transition flex items-center gap-1.5 shadow">
-                        <span>💾 수동 저장</span>
-                    </button>
-
-                    <button onclick="openSaveCodeModal()" class="px-3 py-1.5 rounded-xl bg-sky-950/80 hover:bg-sky-900 border border-sky-500/50 text-xs font-bold text-sky-200 hover:text-white transition flex items-center gap-1.5 shadow">
-                        <span>코드 저장</span>
-                    </button>
-
                     <button onclick="openResetConfirmModal()" class="px-3 py-1.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500/50 text-xs font-bold text-rose-200 hover:text-white transition flex items-center gap-1.5 shadow">
                         <span>데이터 초기화</span>
                     </button>
@@ -559,9 +551,6 @@
                             <span id="battle-rail-badge" class="px-2 py-0.5 rounded bg-cyan-950/90 border border-cyan-500/50 text-[10px] font-black text-cyan-300">레일 #01 · S자 용암 협곡</span>
                             <button onclick="rerollBattleRailMap()" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-900 border border-slate-600 hover:border-indigo-400 text-[10px] font-bold text-amber-300 transition" title="20종 레일 중 다른 경로로 무작위 변경">
                                 🎲 레일 변경
-                            </button>
-                            <button onclick="manualSaveGame()" class="px-2 py-0.5 rounded bg-emerald-800 hover:bg-emerald-700 border border-emerald-400/50 text-[10px] font-black text-white transition" title="현재 전투 상황 즉시 저장">
-                                💾 수동 저장
                             </button>
                             <span id="bt-autosave-pill" class="text-[10px] text-emerald-400 font-bold">자동 저장 활성</span>
                         </div>
@@ -3229,6 +3218,68 @@
                 bCtx.beginPath(); bCtx.arc(ex, ey, bTileSize * 0.25, nowTime * 2.4, nowTime * 2.4 + Math.PI * 1.3); bCtx.stroke();
                 bCtx.restore();
                 drawCanvasLabel('기지', ex, ey, Math.max(10, bTileSize * 0.22), '#fef08a', 1);
+            }
+
+            // 1-2. 설치 전 유닛 선택 시 사거리 미리보기 & 설치 가능 여부 하이라이트
+            if (window.battle.hoverTile && window.battle.selectedDeckIdx !== null) {
+                const { c, r } = window.battle.hoverTile;
+                const invItem = window.battle.selectedDeckIdx === 'god'
+                    ? appState.inventory.find(it => it.uid === appState.equippedGodId)
+                    : appState.inventory.find(it => it.uid === appState.equippedIds[window.battle.selectedDeckIdx]);
+                const rec = invItem ? BLOCK_RECIPES[invItem.recipeKey] : null;
+                if (rec) {
+                    const existing = window.battle.towers.find(t => t.c === c && t.r === r);
+                    const isMergeable = Boolean(existing && existing.recipeKey === rec.key && existing.star < 5);
+                    const isValidEmpty = window.battle.mapGrid[r][c] === 0 && !existing;
+                    const canPlace = isValidEmpty || isMergeable;
+                    const hx = (c + 0.5) * bTileSize, hy = (r + 0.5) * bTileSize;
+                    const rangePx = (rec.range + (isMergeable ? existing.star * 0.22 : 0)) * bTileSize;
+                    const previewColor = isMergeable ? '#facc15' : (canPlace ? (rec.color || '#38bdf8') : '#f43f5e');
+
+                    bCtx.save();
+                    // 사거리 원형 채우기 & 점선 테두리
+                    bCtx.fillStyle = previewColor;
+                    bCtx.globalAlpha = canPlace ? 0.14 : 0.10;
+                    bCtx.beginPath();
+                    bCtx.arc(hx, hy, rangePx, 0, Math.PI * 2);
+                    bCtx.fill();
+
+                    bCtx.globalAlpha = canPlace ? 0.85 : 0.7;
+                    bCtx.strokeStyle = previewColor;
+                    bCtx.lineWidth = 2;
+                    bCtx.setLineDash([6, 5]);
+                    bCtx.lineDashOffset = -nowTime * 18;
+                    bCtx.beginPath();
+                    bCtx.arc(hx, hy, rangePx, 0, Math.PI * 2);
+                    bCtx.stroke();
+                    bCtx.setLineDash([]);
+
+                    // 마우스 호버 타일 박스
+                    bCtx.fillStyle = isMergeable ? 'rgba(250, 204, 21, 0.25)' : (canPlace ? 'rgba(16, 185, 129, 0.22)' : 'rgba(244, 63, 94, 0.25)');
+                    bCtx.strokeStyle = isMergeable ? '#fde047' : (canPlace ? '#34d399' : '#fb7185');
+                    bCtx.lineWidth = 2.5;
+                    bCtx.beginPath();
+                    bCtx.roundRect(c * bTileSize + 2, r * bTileSize + 2, bTileSize - 4, bTileSize - 4, 8);
+                    bCtx.fill();
+                    bCtx.stroke();
+                    bCtx.restore();
+                }
+            } else if (window.battle.selectedTowerUid) {
+                // 이미 설치된 블럭 선택 시에도 사거리 표시
+                const selTw = window.battle.towers.find(t => t.uid === window.battle.selectedTowerUid);
+                if (selTw) {
+                    const stats = getPlacedTowerComputedStats(selTw);
+                    const sx = (selTw.c + 0.5) * bTileSize, sy = (selTw.r + 0.5) * bTileSize;
+                    bCtx.save();
+                    bCtx.fillStyle = 'rgba(250, 204, 21, 0.08)';
+                    bCtx.beginPath(); bCtx.arc(sx, sy, stats.range * bTileSize, 0, Math.PI * 2); bCtx.fill();
+                    bCtx.strokeStyle = 'rgba(250, 204, 21, 0.7)';
+                    bCtx.lineWidth = 1.8;
+                    bCtx.setLineDash([5, 5]);
+                    bCtx.beginPath(); bCtx.arc(sx, sy, stats.range * bTileSize, 0, Math.PI * 2); bCtx.stroke();
+                    bCtx.setLineDash([]);
+                    bCtx.restore();
+                }
             }
 
             // 2. 개성별 고퀄리티 블럭(타워) 직접 렌더링 (100% 즉시 표시)
