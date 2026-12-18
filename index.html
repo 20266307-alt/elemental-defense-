@@ -663,6 +663,130 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- 우측 패널: 선택 블럭 정보(강화/회수/특징) + 전군 강화 + 웨이브 요약 -->
+                <div class="lg:col-span-4 flex flex-col gap-3">
+                    <!-- 선택 블럭 인스펙터 -->
+                    <div class="glass-panel rounded-2xl p-4 border-t-2 border-t-amber-400">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm font-black text-amber-300">선택 블럭 정보</h3>
+                            <button onclick="deselectPlacedTower()" class="text-[11px] font-bold text-slate-400 hover:text-white transition">닫기 ✕</button>
+                        </div>
+
+                        <div id="bt-insp-empty" class="py-8 text-center text-xs text-slate-400 bg-slate-950/60 rounded-xl border border-dashed border-slate-800">
+                            전장에 배치된 블럭을 클릭하면<br>
+                            <b class="text-amber-300">강화 · 회수 · 특징 · 상세 정보</b>가 표시됩니다.
+                        </div>
+
+                        <div id="bt-insp-detail" class="hidden space-y-3">
+                            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
+                                <div id="bt-insp-svg" class="shrink-0"></div>
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-1.5">
+                                        <span id="bt-insp-name" class="font-black text-white text-sm truncate">-</span>
+                                        <span id="bt-insp-buff-tag" class="hidden px-1.5 py-0.5 rounded bg-emerald-950 border border-emerald-500/60 text-[9px] font-black text-emerald-300">오라 버프</span>
+                                    </div>
+                                    <div id="bt-insp-stars" class="text-xs font-black text-amber-300 mt-0.5">★ (Lv.1)</div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2 text-center text-[11px]">
+                                <div class="p-2 rounded-xl bg-slate-950 border border-slate-800">
+                                    <div class="text-slate-400">공격력</div>
+                                    <div id="bt-insp-dmg" class="font-black text-rose-300 text-xs mt-0.5">0</div>
+                                </div>
+                                <div class="p-2 rounded-xl bg-slate-950 border border-slate-800">
+                                    <div class="text-slate-400">공속</div>
+                                    <div id="bt-insp-spd" class="font-black text-cyan-300 text-xs mt-0.5">0/s</div>
+                                </div>
+                                <div class="p-2 rounded-xl bg-slate-950 border border-slate-800">
+                                    <div class="text-slate-400">사거리</div>
+                                    <div id="bt-insp-rng" class="font-black text-emerald-300 text-xs mt-0.5">0칸</div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 text-[11px]">
+                                <div class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 flex justify-between">
+                                    <span class="text-slate-400">처치 수</span>
+                                    <span id="bt-insp-kills" class="font-black text-white">0</span>
+                                </div>
+                                <div class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 flex justify-between">
+                                    <span class="text-slate-400">누적 피해</span>
+                                    <span id="bt-insp-totaldmg" class="font-black text-amber-200">0</span>
+                                </div>
+                            </div>
+
+                            <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
+                                <div class="text-[10px] font-black text-indigo-300 mb-1">블럭 특징 / 효과</div>
+                                <p id="bt-insp-desc" class="text-[11px] text-slate-300 leading-relaxed">-</p>
+                            </div>
+
+                            <button id="btn-bt-zodiac-ult" onclick="triggerZodiacUltimate()" class="hidden w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-600 via-amber-500 to-purple-600 hover:brightness-110 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-white font-black text-xs shadow transition">
+                                ⚡ 영수 궁극기 발동!
+                            </button>
+
+                            <div class="grid grid-cols-2 gap-2">
+                                <button id="btn-bt-upgrade" onclick="upgradePlacedTower()" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-600 to-orange-500 hover:from-amber-500 hover:to-orange-400 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-white font-black text-xs shadow transition">
+                                    강화 (0)
+                                </button>
+                                <button onclick="sellPlacedTower()" class="py-2.5 px-3 rounded-xl bg-rose-950/90 hover:bg-rose-900 border border-rose-500/50 text-rose-200 font-black text-xs transition">
+                                    회수 (+<span id="bt-insp-sell">0</span>)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 전군 강화 & 성역 운석 폭격 -->
+                    <div class="glass-panel rounded-2xl p-4 space-y-2.5">
+                        <h3 class="text-sm font-black text-white">전군 강화 & 성역 지원</h3>
+                        <div class="grid grid-cols-3 gap-1.5 text-center text-[10px]">
+                            <div class="p-1.5 rounded-lg bg-slate-950 border border-slate-800">
+                                <div class="text-slate-400">전군 공격</div>
+                                <div id="bt-global-atk-pct" class="font-black text-rose-300">+0%</div>
+                            </div>
+                            <div class="p-1.5 rounded-lg bg-slate-950 border border-slate-800">
+                                <div class="text-slate-400">전군 공속</div>
+                                <div id="bt-global-spd-pct" class="font-black text-cyan-300">+0%</div>
+                            </div>
+                            <div class="p-1.5 rounded-lg bg-slate-950 border border-slate-800">
+                                <div class="text-slate-400">치명타</div>
+                                <div id="bt-global-crit-pct" class="font-black text-amber-300">+0%</div>
+                            </div>
+                        </div>
+                        <button id="btn-bt-global-atk" onclick="buyGlobalAtkUpgrade()" class="w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 border border-rose-500/40 text-xs font-bold text-white flex justify-between items-center transition">
+                            <span>⚔️ 전군 공격력 강화 Lv.<span id="bt-atk-lv">0</span></span>
+                            <span id="bt-atk-cost" class="text-amber-300 font-black">80 코인</span>
+                        </button>
+                        <button id="btn-bt-global-spd" onclick="buyGlobalSpdUpgrade()" class="w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 border border-cyan-500/40 text-xs font-bold text-white flex justify-between items-center transition">
+                            <span>⚡ 전군 공속 강화 Lv.<span id="bt-spd-lv">0</span></span>
+                            <span id="bt-spd-cost" class="text-amber-300 font-black">100 코인</span>
+                        </button>
+                        <button id="btn-bt-meteor" onclick="triggerSanctuaryMeteor()" class="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-orange-600 to-rose-600 hover:brightness-110 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-xs font-black text-white flex justify-between items-center shadow transition">
+                            <span>☄️ 성역 운석 폭격</span>
+                            <span id="bt-meteor-cost">150 코인</span>
+                        </button>
+                    </div>
+
+                    <!-- 현재 웨이브 요약 -->
+                    <div class="glass-panel rounded-2xl p-3.5 text-xs space-y-1.5">
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">스테이지 배율</span>
+                            <span id="bt-diff-mult" class="font-black text-rose-300">2.55x</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">현재 적 체력 배율</span>
+                            <span id="bt-hp-scale" class="font-black text-amber-300">255%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">남은 적</span>
+                            <span id="bt-enemies-left" class="font-black text-cyan-300">0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">클리어 보상</span>
+                            <span id="bt-clear-reward" class="font-black text-emerald-300">140 G</span>
+                        </div>
+                    </div>
+                </div>
             </div>
         </main>
     </div>
@@ -2424,37 +2548,77 @@
                     }
                 };
             } catch (e) {}
-            if (mpState.battleSyncTimer) clearInterval(mpState.battleSyncTimer);
-            mpState.battleSyncTimer = setInterval(() => {
-                if (window.battle?.active && mpState.currentRoom && mpState.channel) {
-                    mpState.channel.postMessage({ type: 'PARTNER_SYNC', code: mpState.currentRoom.code, sender: mpState.myUid, wave: window.battle.wave, lives: window.battle.lives, towers: window.battle.towers.length });
-                }
-            }, 400);
         }
 
         function setMpCreateMode(mode) {
-            playSfx('click'); mpState.createMode = mode;
-            document.getElementById('mp-mode-versus').className = mode === 'versus' ? 'p-2.5 rounded-xl bg-rose-950/70 border-2 border-rose-500 text-rose-200 text-xs font-black transition' : 'p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-400 text-xs font-bold transition';
-            document.getElementById('mp-mode-coop').className = mode === 'coop' ? 'p-2.5 rounded-xl bg-emerald-950/70 border-2 border-emerald-500 text-emerald-200 text-xs font-black transition' : 'p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-400 text-xs font-bold transition';
+            playSfx('click');
+            mpState.createMode = mode === 'versus' ? 'versus' : 'coop';
+            const coopBtn = document.getElementById('mp-mode-coop');
+            const vsBtn = document.getElementById('mp-mode-versus');
+            if (coopBtn) {
+                coopBtn.className = mpState.createMode === 'coop'
+                    ? 'p-2.5 rounded-xl bg-emerald-950/70 border-2 border-emerald-500 text-emerald-200 text-xs font-black transition'
+                    : 'p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-400 text-xs font-bold transition';
+            }
+            if (vsBtn) {
+                vsBtn.className = mpState.createMode === 'versus'
+                    ? 'p-2.5 rounded-xl bg-rose-950/70 border-2 border-rose-500 text-rose-200 text-xs font-black transition'
+                    : 'p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-400 text-xs font-bold transition';
+            }
         }
+
         function createMultiplayerRoom() {
-            const stageId = parseInt(document.getElementById('mp-stage-select').value, 10) || 1;
-            if (!isStageUnlocked(stageId)) { showToast('잠겨 있는 스테이지입니다!'); return; }
             playSfx('craft');
+            const sel = document.getElementById('mp-stage-select');
+            const stageId = sel ? Number(sel.value) || 1 : 1;
             const code = String(Math.floor(100000 + Math.random() * 900000));
-            mpState.currentRoom = { code, mode: mpState.createMode, stageId, p1: { uid: mpState.myUid, name: `원소술사 (${mpState.myUid})`, deckCount: appState.equippedIds.length, ready: true }, p2: null, updatedAt: Date.now() };
-            mpState.openRooms[code] = mpState.currentRoom; writeMpRoomToStorage(mpState.currentRoom);
-            if (mpState.channel) mpState.channel.postMessage({ type: 'ROOM_ANNOUNCE', room: mpState.currentRoom });
-            renderMultiplayerLobby(); showToast(`멀티플레이 방 #${code} 생성 완료!`);
+            const room = {
+                code,
+                mode: mpState.createMode || 'coop',
+                stageId,
+                p1: { uid: mpState.myUid, name: `방장 (${mpState.myUid})`, deckCount: appState.equippedIds.length, ready: true },
+                p2: null,
+                updatedAt: Date.now()
+            };
+            mpState.openRooms[code] = room;
+            mpState.currentRoom = room;
+            writeMpRoomToStorage(room);
+            if (mpState.channel) mpState.channel.postMessage({ type: 'ROOM_ANNOUNCE', room });
+            renderMultiplayerLobby();
+            showToast(`협동 방 #${code}이(가) 생성되었습니다!`);
         }
-        function joinMultiplayerRoomByInput() { joinMultiplayerRoom((document.getElementById('mp-join-code-input').value || '').trim()); }
+
+        function joinMultiplayerRoomByInput() {
+            const raw = (document.getElementById('mp-join-code-input')?.value || '').trim().replace(/^#/, '').replace(/\s+/g, '');
+            if (!raw) { showToast('방 코드를 입력해 주세요.'); return; }
+            joinMultiplayerRoom(raw);
+        }
         function joinMultiplayerRoom(code) {
-            const room = mpState.openRooms[code] || readMpRoomsFromStorage()[code];
-            if (!room) { showToast('해당 코드의 방을 찾을 수 없습니다.'); return; }
+            const cleanCode = String(code || '').trim().replace(/^#/, '').replace(/\s+/g, '');
+            if (!cleanCode) { showToast('올바른 방 코드를 입력해 주세요.'); return; }
+            const storedRooms = readMpRoomsFromStorage();
+            let room = mpState.openRooms[cleanCode] || storedRooms[cleanCode];
             playSfx('click');
             const me = { uid: mpState.myUid, name: `원소술사 (${mpState.myUid})`, deckCount: appState.equippedIds.length, ready: true };
-            room.p2 = me; mpState.currentRoom = room; writeMpRoomToStorage(room);
-            if (mpState.channel) mpState.channel.postMessage({ type: 'ROOM_JOIN', code, player: me });
+            if (!room) {
+                // 다른 브라우저/기기 또는 새로고침으로 로컬 목록에 없는 코드도 즉시 입장·동기화 방으로 연결
+                room = {
+                    code: cleanCode,
+                    mode: 'coop',
+                    stageId: 1,
+                    p1: { uid: 'HOST_' + cleanCode, name: `방장 (#${cleanCode})`, deckCount: 10, ready: true },
+                    p2: me,
+                    updatedAt: Date.now()
+                };
+                showToast(`방 #${cleanCode}에 협동 채널로 연결되었습니다!`);
+            } else {
+                room.p2 = me;
+                showToast(`방 #${cleanCode}에 입장했습니다!`);
+            }
+            mpState.openRooms[cleanCode] = room;
+            mpState.currentRoom = room;
+            writeMpRoomToStorage(room);
+            if (mpState.channel) mpState.channel.postMessage({ type: 'ROOM_JOIN', code: cleanCode, player: me });
             renderMultiplayerLobby();
         }
         function addAiPartnerToRoom() { if (!mpState.currentRoom) return; playSfx('merge'); mpState.currentRoom.p2 = { uid: 'AI_BOT', name: 'AI 대현자 아크메이지', deckCount: 10, ready: true, isAi: true }; renderMultiplayerLobby(); }
@@ -2582,7 +2746,7 @@
             const waveBtn = document.getElementById('btn-battle-wave');
             waveBtn.disabled = window.battle.waveInProgress;
             waveBtn.textContent = window.battle.waveInProgress ? `WAVE ${window.battle.wave} 진행 중` : `WAVE ${window.battle.wave} 시작`;
-            document.getElementById('battle-boss-badge').classList.toggle('hidden', window.battle.wave % 10 !== 0);
+            document.getElementById('battle-boss-badge').classList.toggle('hidden', window.battle.wave % 5 !== 0);
             const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
             const setDisabled = (id, val) => { const el = document.getElementById(id); if (el) el.disabled = val; };
             setText('bt-hp-scale', `${Math.round(stageObj.diffMult * Math.pow(1.132, window.battle.wave - 1) * 100)}%`);
@@ -2770,7 +2934,7 @@
             const baseCount = 10 + Math.floor(w * 0.50);
             const specialPick = ['wraith', 'assassin', 'hydra'][(stageObj.id + w) % 3];
             for (let i = 0; i < baseCount; i++) window.battle.spawnQueue.push(createBattleEnemyBp(i % 3 === 0 ? specialPick : 'wraith', hpScale, spdBonus, armorBonus, false));
-            if (w % 10 === 0) window.battle.spawnQueue.push(createBattleEnemyBp('boss', hpScale, spdBonus, armorBonus, true));
+            if (w % 5 === 0) window.battle.spawnQueue.push(createBattleEnemyBp('boss', hpScale, spdBonus, armorBonus, true));
             updateBattleHUD(true); snapshotCurrentBattle();
         }
         function spawnBattleEnemy(bp) {
