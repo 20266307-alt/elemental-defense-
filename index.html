@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>엘레멘탈 블럭 디펜스: 20개의 성역 (초월 확장판)</title>
+    <title>엘리멘탈 퓨전 블럭디펜스</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
     <style>
@@ -79,10 +79,17 @@
                 <div class="flex items-center gap-3">
                     <div id="header-logo-svg" class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500/20 via-lime-500/20 to-indigo-600/30 border border-amber-400/50 flex items-center justify-center shadow-lg"></div>
                     <div>
-                        <h1 class="font-title text-lg sm:text-2xl bg-gradient-to-r from-amber-200 via-white to-lime-200 bg-clip-text text-transparent leading-none">
-                            엘레멘탈 블럭 디펜스: 20개의 성역
-                        </h1>
-                        <p class="text-[11px] text-slate-400 mt-0.5">33원소 • 10슬롯 전투 덱 • 초월 블럭 합성 100종 • 십이지신 영수 • 20개+한정 3개 성역</p>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h1 class="font-title text-lg sm:text-2xl bg-gradient-to-r from-amber-200 via-white to-lime-200 bg-clip-text text-transparent leading-none">
+                                엘리멘탈 퓨전 블럭디펜스
+                            </h1>
+                            <!-- 비밀 코드 입력칸 -->
+                            <div class="flex items-center gap-1 bg-slate-900/90 border border-purple-500/50 rounded-xl px-2 py-1 shadow-inner">
+                                <input id="secret-code-input" type="text" placeholder="비밀 코드 입력" onkeydown="if(event.key==='Enter') redeemSecretCode();" class="w-32 sm:w-44 bg-transparent text-[11px] text-white placeholder-slate-500 focus:outline-none">
+                                <button onclick="redeemSecretCode()" class="px-2 py-0.5 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-[10px] font-black text-white transition shrink-0">확인</button>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-0.5">33원소 • 10슬롯 전투 덱 • 초월 블럭 합성 100종 • 십이지신 영수 • 올림포스 신</p>
                     </div>
                 </div>
 
@@ -205,354 +212,311 @@
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                             <div>
                                 <h3 class="text-sm font-black text-amber-300">⚡ 신(神) 합성 블럭 전용 슬롯 (전투 덱 10칸 미포함 · 최대 1개 장착)</h3>
-                                <p class="text-[11px] text-slate-400">올림포스 10신 중 1신을 전용 슬롯에 장착하여 전장에 출격시킬 수 있습니다.</p>
+                                <p class="text-[11px] text-slate-400">올림포스 신을 합성하거나 아래 보유 인벤토리에서 [신 장착]을 눌러 전용 슬롯에 장착하세요.</p>
                             </div>
-                            <button onclick="switchLobbyTab('god')" class="px-3 py-1.5 rounded-xl bg-amber-950/80 hover:bg-amber-900 border border-amber-400/50 text-[11px] font-black text-amber-200 transition">
-                                신 합성 제단 가기 ➔
+                            <button onclick="switchLobbyTab('god')" class="px-3 py-1.5 rounded-xl bg-amber-950/80 hover:bg-amber-900 border border-amber-500/50 text-xs font-bold text-amber-200 transition">
+                                ⚡ 신 합성 제단 가기
                             </button>
                         </div>
-                        <div id="lobby-god-slot-card" class="p-3 rounded-2xl border-2 border-dashed border-amber-500/50 bg-slate-950/70 flex items-center justify-between gap-3">
+                        <div id="lobby-god-slot-card" class="p-3.5 rounded-2xl border-2 border-dashed border-amber-500/40 bg-slate-950/70 flex items-center justify-between gap-3">
                             <span class="text-xs text-slate-400">장착된 신(神) 블럭이 없습니다.</span>
                         </div>
                     </div>
+
+                    <!-- 특수(이블리스 / 이즈라엘) 전용 슬롯 (코드 입력 후 획득 시에만 표시) -->
+                    <div id="lobby-special-slot-section" class="hidden mt-4 pt-4 border-t border-purple-500/30">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <div>
+                                <h3 class="text-sm font-black text-purple-300">🔥 특수 블럭 전용 슬롯 (최대 1개 장착)</h3>
+                                <p class="text-[11px] text-slate-400">장착 후 전투를 시작하면 화면 상단에 <b class="text-amber-300">[스킬 발동]</b> 버튼이 활성화됩니다.</p>
+                            </div>
+                        </div>
+                        <div id="lobby-special-slot-card" class="p-3 rounded-2xl border-2 border-dashed border-purple-500/50 bg-slate-950/70 flex items-center justify-between gap-3">
+                            <span class="text-xs text-slate-400">장착된 특수 블럭이 없습니다.</span>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- 보유 블럭 보관함 -->
-                <div class="glass-panel rounded-2xl p-4 sm:p-5">
-                    <div class="flex items-center justify-between mb-3">
-                        <h3 class="text-sm sm:text-base font-black text-white">보유 블럭 보관함 (<span id="storage-count-text" class="text-indigo-300">6</span>개)</h3>
-                        <span class="text-[11px] text-slate-400">클릭하여 전투 덱(또는 신 전용 슬롯)에 장착/해제하세요.</span>
-                    </div>
-                    <div id="lobby-storage-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5"></div>
-                </div>
-            </section>
-
-            <!-- [탭 2] 성역 출격 (복구됨) -->
-            <section id="lobby-tab-stage" class="hidden space-y-4">
-                <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2 border-l-4 border-l-emerald-500">
-                    <div>
-                        <h2 class="text-base sm:text-lg font-black text-emerald-300">25개의 성역 & 한정 성역 5종 출격</h2>
-                        <p class="text-xs text-slate-300 mt-0.5">현재 장착 전투 덱: <b id="stage-tab-deck-cnt" class="text-amber-300">6</b>/10 · 정복 완료: <b id="stage-tab-cleared-cnt" class="text-emerald-300">0</b>/25</p>
-                    </div>
-                </div>
-                <div id="stages-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
-            </section>
-
-            <!-- [탭 3] 멀티 협동 (복구됨) -->
-            <section id="lobby-tab-multi" class="hidden space-y-4">
-                <div class="glass-panel rounded-2xl p-4 border-l-4 border-l-cyan-500">
-                    <h2 class="text-base sm:text-lg font-black text-cyan-300">👥 멀티 협동 모드 (50 웨이브)</h2>
-                    <p class="text-xs text-slate-300 mt-0.5">내 고유 UID: <span id="mp-my-uid" class="font-mono font-black text-white">-</span> · 같은 브라우저 탭 또는 AI 파트너와 협동할 수 있습니다.</p>
-                </div>
-                <div id="mp-lobby-browser" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                    <div class="glass-panel rounded-2xl p-4 space-y-3">
-                        <h3 class="text-sm font-black text-white">새 협동 방 만들기</h3>
-                        <select id="mp-stage-select" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"></select>
-                        <div class="grid grid-cols-2 gap-2">
-                            <button id="mp-mode-coop" onclick="setMpCreateMode('coop')" class="p-2.5 rounded-xl bg-emerald-950/70 border-2 border-emerald-500 text-emerald-200 text-xs font-black transition">협동 모드</button>
-                            <button id="mp-mode-versus" onclick="setMpCreateMode('versus')" class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-400 text-xs font-bold transition">대전 모드</button>
-                        </div>
-                        <button onclick="createMultiplayerRoom()" class="w-full py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs transition">방 생성하기</button>
-                        <div class="flex gap-2 pt-2 border-t border-slate-800">
-                            <input id="mp-join-code-input" type="text" placeholder="방 코드 6자리 입력" class="flex-1 p-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
-                            <button onclick="joinMultiplayerRoomByInput()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs transition">입장</button>
-                        </div>
-                    </div>
-                    <div class="glass-panel rounded-2xl p-4 space-y-3">
-                        <h3 class="text-sm font-black text-white">열린 대기 방 목록</h3>
-                        <div id="mp-open-rooms-list" class="space-y-2"></div>
-                    </div>
-                </div>
-                <div id="mp-room-waiting" class="hidden glass-panel rounded-2xl p-5 space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <span id="mp-room-code-display" class="font-mono font-black text-lg text-cyan-300">#000000</span>
-                            <span id="mp-room-mode-badge" class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 text-xs font-black">협동 모드</span>
-                            <span id="mp-room-stage-badge" class="px-2 py-0.5 rounded bg-slate-800 text-white text-xs font-black">STAGE 1</span>
-                        </div>
-                        <button onclick="leaveMultiplayerRoom()" class="px-3 py-1.5 rounded-lg bg-rose-950 text-rose-300 text-xs font-bold">방 나가기</button>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
-                            <div id="mp-p1-name" class="font-black text-white text-sm">-</div>
-                            <div id="mp-p1-deck" class="text-xs text-slate-400 mt-0.5">-</div>
-                            <div id="mp-p1-status" class="text-xs font-black text-emerald-400 mt-1">준비 완료</div>
-                        </div>
-                        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
-                            <div id="mp-p2-name" class="font-black text-white text-sm">-</div>
-                            <div id="mp-p2-deck" class="text-xs text-slate-400 mt-0.5">-</div>
-                            <div id="mp-p2-status" class="text-xs font-black text-amber-400 mt-1">빈 자리</div>
-                            <button id="btn-mp-spawn-ai" onclick="addAiPartnerToRoom()" class="mt-2 px-3 py-1 rounded-lg bg-indigo-700 text-white text-[11px] font-bold">AI 파트너 초대</button>
-                        </div>
-                    </div>
-                    <div class="flex gap-2">
-                        <button onclick="toggleMultiplayerReady()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs">준비 전환</button>
-                        <button id="btn-mp-start" onclick="hostStartMultiplayerGame()" disabled class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-black text-sm">협동 출격 시작</button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- [탭 3-1] 원소 연성 (복구됨) -->
-            <section id="lobby-tab-craft" class="hidden space-y-4">
-                <div class="glass-panel rounded-2xl p-4 border-l-4 border-l-purple-500 flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <h2 class="text-base sm:text-lg font-black text-purple-300">원소 연성 제단 (33원소 조합)</h2>
-                        <p class="text-xs text-slate-300 mt-0.5">해금된 원소: <b id="craft-unlocked-elem-cnt" class="text-lime-300">9</b> / 33 · 원소 2개를 선택해 <b class="text-amber-300">50 G</b>로 연성합니다.</p>
-                    </div>
-                </div>
-                <div id="last-crafted-banner" class="hidden glass-panel rounded-2xl p-3 border border-purple-400/60 flex items-center gap-3">
-                    <div id="last-crafted-svg"></div>
-                    <div>
-                        <div class="flex items-center gap-2"><span id="last-crafted-badge" class="text-[10px] font-black px-2 py-0.5 rounded bg-purple-700 text-white">연성 완료</span><span id="last-crafted-recipe" class="text-[10px] text-slate-400"></span></div>
-                        <div id="last-crafted-name" class="font-black text-white text-sm"></div>
-                        <div id="last-crafted-desc" class="text-[11px] text-slate-300"></div>
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                    <div class="lg:col-span-7 glass-panel rounded-2xl p-4 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-sm font-black text-white">자연 원소 선택</h3>
-                            <button onclick="clearAllLobbyCraftSlots()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">슬롯 비우기</button>
-                        </div>
-                        <div id="lobby-element-palette" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2"></div>
-                    </div>
-                    <div class="lg:col-span-5 glass-panel rounded-2xl p-4 flex flex-col justify-between gap-4 border-t-2 border-t-purple-500">
+                <!-- 보유 인벤토리 칸 복구 -->
+                <div class="glass-panel rounded-2xl p-4 sm:p-5 border-t-2 border-t-cyan-500">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                         <div>
-                            <h3 class="text-sm font-black text-purple-300 text-center mb-3">원소 조합 제단</h3>
-                            <div class="flex items-center justify-center gap-3 my-2">
+                            <h2 class="text-base sm:text-lg font-black text-white">보유 인벤토리 (<span id="storage-count-text" class="text-cyan-300">6</span>개)</h2>
+                            <p class="text-xs text-slate-400">보유한 블럭을 클릭해 활성 전투 덱 또는 전용 슬롯에 장착·해제하거나 판매할 수 있습니다.</p>
+                        </div>
+                    </div>
+                    <div id="lobby-storage-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5"></div>
+                </div>
+            </section>
+
+            <!-- [탭 2] 성역 출격 (스테이지 선택) -->
+            <section id="lobby-tab-stage" class="hidden space-y-4">
+                <div class="glass-panel rounded-2xl p-4 sm:p-5 border-t-2 border-t-emerald-500">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-black text-white">성역 출격 (정복 <span id="stage-tab-cleared-cnt" class="text-emerald-300">0</span> / 25)</h2>
+                            <p class="text-xs text-slate-400">현재 장착 덱: <b id="stage-tab-deck-cnt" class="text-amber-300">6</b>종 · 5웨이브마다 보스 몬스터가 출현합니다.</p>
+                        </div>
+                        <button onclick="switchLobbyTab('deck')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">← 덱 편성</button>
+                    </div>
+                    <div id="stages-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                </div>
+            </section>
+
+            <!-- [탭 3] 멀티 협동 (50W) -->
+            <section id="lobby-tab-multi" class="hidden space-y-4">
+                <div class="glass-panel rounded-2xl p-4 sm:p-5 border-t-2 border-t-cyan-500 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-black text-cyan-300">👥 멀티 협동 / 대전 (50 웨이브)</h2>
+                            <p class="text-xs text-slate-400">내 고유 ID: <b id="mp-my-uid" class="text-white font-mono">P_0000</b></p>
+                        </div>
+                    </div>
+
+                    <div id="mp-lobby-browser" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800 space-y-3">
+                            <h3 class="text-sm font-black text-white">새 방 만들기</h3>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button id="mp-mode-coop" onclick="setMpCreateMode('coop')" class="p-2.5 rounded-xl bg-emerald-950/70 border-2 border-emerald-500 text-emerald-200 text-xs font-black transition">🤝 협동 모드</button>
+                                <button id="mp-mode-versus" onclick="setMpCreateMode('versus')" class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-400 text-xs font-bold transition">⚔️ 대전 모드</button>
+                            </div>
+                            <select id="mp-stage-select" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white"></select>
+                            <button onclick="createMultiplayerRoom()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:brightness-110 text-white font-black text-xs sm:text-sm shadow transition">방 생성하기</button>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800 space-y-3">
+                            <h3 class="text-sm font-black text-white">방 코드로 입장</h3>
+                            <div class="flex gap-2">
+                                <input id="mp-join-code-input" type="text" placeholder="6자리 방 코드 입력" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400">
+                                <button onclick="joinMultiplayerRoomByInput()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs transition shrink-0">입장</button>
+                            </div>
+                            <div id="mp-open-rooms-list" class="space-y-2 max-h-48 overflow-y-auto"></div>
+                        </div>
+                    </div>
+
+                    <div id="mp-room-waiting" class="hidden p-4 rounded-2xl bg-slate-950/80 border border-cyan-500/50 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span id="mp-room-code-display" class="font-mono font-black text-xl text-cyan-300">#000000</span>
+                                <span id="mp-room-mode-badge" class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/50 text-[10px] font-black">협동 모드</span>
+                                <span id="mp-room-stage-badge" class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 text-[10px] font-black">STAGE 1</span>
+                            </div>
+                            <button onclick="leaveMultiplayerRoom()" class="px-3 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-900 text-rose-200 text-xs font-bold transition">방 나가기</button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-1">
+                                <div id="mp-p1-name" class="font-black text-white text-sm">방장</div>
+                                <div id="mp-p1-deck" class="text-xs text-slate-400">장착 블럭: 0개</div>
+                                <div id="mp-p1-status" class="text-xs font-black text-emerald-300">준비 완료</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-1">
+                                <div id="mp-p2-name" class="font-black text-white text-sm">상대방 입장 대기 중...</div>
+                                <div id="mp-p2-deck" class="text-xs text-slate-400">-</div>
+                                <div id="mp-p2-status" class="text-xs font-black text-slate-400">빈 자리</div>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button id="btn-mp-spawn-ai" onclick="addAiPartnerToRoom()" class="px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-600 text-white font-black text-xs transition">🤖 AI 파트너 소환</button>
+                            <button onclick="toggleMultiplayerReady()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-xs transition">준비 토글</button>
+                            <button id="btn-mp-start" onclick="hostStartMultiplayerGame()" disabled class="flex-1 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-white font-black text-xs sm:text-sm transition">게임 시작 (50 웨이브)</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- [탭 4] 원소 연성 (33원소 조합) -->
+            <section id="lobby-tab-craft" class="hidden space-y-4">
+                <div class="glass-panel rounded-2xl p-4 sm:p-5 border-t-2 border-t-purple-500 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-black text-white">원소 연성 제단 (해금 원소 <span id="craft-unlocked-elem-cnt" class="text-lime-300">9</span>종)</h2>
+                            <p class="text-xs text-slate-400">원소 2개를 선택해 연성하면 새로운 블럭이 탄생합니다. (비용: 50 G)</p>
+                        </div>
+                        <button onclick="clearAllLobbyCraftSlots()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition">슬롯 비우기</button>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        <div id="lobby-element-palette" class="lg:col-span-7 grid grid-cols-4 sm:grid-cols-6 gap-2 max-h-80 overflow-y-auto pr-1"></div>
+                        <div class="lg:col-span-5 p-4 rounded-2xl bg-slate-950/80 border border-slate-800 flex flex-col items-center gap-4">
+                            <div class="flex items-center gap-3">
                                 <div id="lobby-craft-slot-0" onclick="clearLobbyCraftSlot(0)" class="w-20 h-20 rounded-2xl border-2 border-dashed border-slate-600 bg-slate-900/90 flex flex-col items-center justify-center cursor-pointer"></div>
-                                <span class="text-2xl font-black text-purple-400">+</span>
+                                <span class="text-xl font-black text-purple-400">+</span>
                                 <div id="lobby-craft-slot-1" onclick="clearLobbyCraftSlot(1)" class="w-20 h-20 rounded-2xl border-2 border-dashed border-slate-600 bg-slate-900/90 flex flex-col items-center justify-center cursor-pointer"></div>
                             </div>
-                            <div id="lobby-craft-mystery-box" class="mt-4 p-4 rounded-xl bg-slate-950/90 border border-slate-800 flex flex-col items-center justify-center text-center min-h-[110px]"></div>
+                            <div id="lobby-craft-mystery-box" class="w-full p-3 rounded-xl bg-slate-900 border border-slate-800 text-center min-h-[84px] flex flex-col items-center justify-center"></div>
+                            <button id="btn-lobby-craft-exec" onclick="executeLobbyCraft()" disabled class="w-full py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-white font-black text-sm shadow transition">원소 연성하기 (50 G)</button>
                         </div>
-                        <button id="btn-lobby-craft-exec" onclick="executeLobbyCraft()" disabled class="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-white font-black text-sm shadow-lg transition">
-                            ✨ 원소 연성 실행 (50 G)
-                        </button>
+                    </div>
+                    <div id="last-crafted-banner" class="hidden p-3.5 rounded-2xl bg-purple-950/40 border border-purple-500/60 flex items-center gap-3">
+                        <div id="last-crafted-svg" class="shrink-0"></div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2">
+                                <span id="last-crafted-badge" class="text-[10px] font-black px-1.5 py-0.5 rounded bg-purple-600 text-white">연성 완료</span>
+                                <span id="last-crafted-recipe" class="text-[10px] text-slate-400 font-bold"></span>
+                            </div>
+                            <div id="last-crafted-name" class="font-black text-white text-sm mt-0.5"></div>
+                            <div id="last-crafted-desc" class="text-xs text-slate-300"></div>
+                        </div>
                     </div>
                 </div>
             </section>
 
-            <!-- [탭 4] 블럭 합성 (초월 100종) (복구됨) -->
+            <!-- [탭 5] 블럭 합성 (초월 100종) -->
             <section id="lobby-tab-merge" class="hidden space-y-4">
-                <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-amber-400">
-                    <div>
-                        <h2 class="text-base sm:text-lg font-black text-amber-300">초월 블럭 합성 제단 (100종)</h2>
-                        <p class="text-xs text-slate-300 mt-0.5">보유 블럭 2개와 <b class="text-cyan-300">마나 조각 3개</b>를 융합해 전설·신화 블럭을 제작합니다.</p>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-cyan-500/40 text-xs font-black text-cyan-300">보유 마나 조각: <span id="merge-mana-count" class="text-white">3</span></span>
-                        <button id="btn-merge-buy-mana" onclick="exchangeGoldForMana()" class="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 disabled:bg-slate-800 disabled:text-slate-500 text-xs font-black text-white transition">마나 조각 +1 (500G)</button>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                    <div class="lg:col-span-6 glass-panel rounded-2xl p-4 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-sm font-black text-white">재료 블럭 선택 (보유 <span id="merge-inv-count" class="text-amber-300">6</span>개)</h3>
-                            <button onclick="clearAllLobbyMergeSlots()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-300">선택 해제</button>
-                        </div>
-                        <div id="lobby-merge-inventory" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[340px] overflow-y-auto pr-1"></div>
-                    </div>
-
-                    <div class="lg:col-span-6 glass-panel rounded-2xl p-4 flex flex-col justify-between gap-4 border-t-2 border-t-amber-500">
-                        <div>
-                            <h3 class="text-sm font-black text-amber-300 text-center mb-3">초월 융합 제단</h3>
-                            <div class="flex items-center justify-center gap-3 my-2">
-                                <div id="lobby-merge-slot-0" onclick="clearLobbyMergeSlot(0)" class="w-24 h-24 rounded-2xl border-2 border-dashed border-slate-600 bg-slate-900/90 flex flex-col items-center justify-center cursor-pointer hover:border-amber-400 transition p-1.5 text-center">
-                                    <span class="text-2xl text-slate-600">+</span>
-                                    <span class="text-[10px] text-slate-500 mt-1">재료 블럭 A</span>
-                                </div>
-                                <span class="text-2xl font-black text-amber-400">+</span>
-                                <div id="lobby-merge-slot-1" onclick="clearLobbyMergeSlot(1)" class="w-24 h-24 rounded-2xl border-2 border-dashed border-slate-600 bg-slate-900/90 flex flex-col items-center justify-center cursor-pointer hover:border-amber-400 transition p-1.5 text-center">
-                                    <span class="text-2xl text-slate-600">+</span>
-                                    <span class="text-[10px] text-slate-500 mt-1">재료 블럭 B</span>
-                                </div>
-                            </div>
-                            <div id="lobby-merge-preview-box" class="mt-4 p-4 rounded-xl bg-slate-950/90 border border-slate-800 flex flex-col items-center justify-center text-center min-h-[110px]">
-                                <p class="text-xs text-slate-500">보유 중인 완성 블럭 2개를 선택하면 초월 합성 결과가 표시됩니다.</p>
-                            </div>
-                        </div>
-                        <button id="btn-lobby-merge-exec" onclick="executeLobbyBlockMerge()" disabled class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-white font-black text-sm shadow-lg transition">
-                            🔥 초월 합성 실행 (마나 조각 3개)
-                        </button>
-                    </div>
-                </div>
-
-                <div class="glass-panel rounded-2xl p-4 space-y-3">
+                <div class="glass-panel rounded-2xl p-4 sm:p-5 border-t-2 border-t-amber-500 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h3 class="text-sm font-black text-white">초월 합성 레시피 도감 (클릭 시 제단 자동 배치)</h3>
-                        <div class="flex gap-1.5">
-                            <button id="merge-filter-all" onclick="setMergeGuideFilter('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-600 text-white">전체 보기</button>
-                            <button id="merge-filter-craftable" onclick="setMergeGuideFilter('craftable')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-emerald-300 border border-emerald-700/50">제작 가능만</button>
+                        <div>
+                            <h2 class="text-base sm:text-lg font-black text-amber-300">초월 블럭 합성 제단 (보유 마나 조각: <span id="merge-mana-count" class="text-white">3</span>)</h2>
+                            <p class="text-xs text-slate-400">완성 블럭 2개 + 마나 조각 3개로 신화/전설 초월 블럭을 제작합니다.</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button id="btn-merge-buy-mana" onclick="exchangeGoldForMana()" class="px-3 py-1.5 rounded-xl bg-cyan-700 hover:bg-cyan-600 disabled:bg-slate-800 text-xs font-black text-white transition">마나 조각 +1 (500G)</button>
+                            <button onclick="clearAllLobbyMergeSlots()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition">슬롯 비우기</button>
                         </div>
                     </div>
-                    <div id="merge-recipes-guide" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        <div class="lg:col-span-6 space-y-2">
+                            <div class="text-xs font-bold text-slate-300">내 인벤토리 (<span id="merge-inv-count">0</span>)</div>
+                            <div id="lobby-merge-inventory" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-64 overflow-y-auto pr-1"></div>
+                        </div>
+                        <div class="lg:col-span-6 p-4 rounded-2xl bg-slate-950/80 border border-slate-800 flex flex-col items-center gap-3">
+                            <div class="flex items-center gap-3">
+                                <div id="lobby-merge-slot-0" onclick="clearLobbyMergeSlot(0)" class="w-24 h-24 rounded-2xl border-2 border-dashed border-slate-600 bg-slate-900/90 flex flex-col items-center justify-center cursor-pointer"></div>
+                                <span class="text-xl font-black text-amber-400">+</span>
+                                <div id="lobby-merge-slot-1" onclick="clearLobbyMergeSlot(1)" class="w-24 h-24 rounded-2xl border-2 border-dashed border-slate-600 bg-slate-900/90 flex flex-col items-center justify-center cursor-pointer"></div>
+                            </div>
+                            <div id="lobby-merge-preview-box" class="w-full p-3 rounded-xl bg-slate-900 border border-slate-800 text-center min-h-[76px] flex flex-col items-center justify-center"></div>
+                            <button id="btn-lobby-merge-exec" onclick="executeLobbyBlockMerge()" disabled class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-orange-500 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-white font-black text-sm shadow transition">초월 합성 실행 (마나 조각 3개)</button>
+                        </div>
+                    </div>
+                    <div class="space-y-2 pt-2 border-t border-slate-800">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-black text-white">초월 합성 레시피 도감 (100종)</h3>
+                            <div class="flex gap-1.5">
+                                <button id="merge-filter-all" onclick="setMergeGuideFilter('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-600 text-white">전체</button>
+                                <button id="merge-filter-craftable" onclick="setMergeGuideFilter('craftable')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-emerald-300 border border-emerald-700/50">제작 가능</button>
+                            </div>
+                        </div>
+                        <div id="merge-recipes-guide" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-96 overflow-y-auto pr-1"></div>
+                    </div>
                 </div>
             </section>
 
-            <!-- [탭 4-1] 십이지신 합성 (동물) (복구됨) -->
+            <!-- [탭 6] 십이지신 합성 (동물) -->
             <section id="lobby-tab-zodiac" class="hidden space-y-4">
-                <div class="glass-panel rounded-2xl p-4 border-l-4 border-l-rose-500 flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <h2 class="text-base sm:text-lg font-black text-rose-300">🐉 십이지신(12간지) 영수 조합 제단</h2>
-                        <p class="text-xs text-slate-300 mt-0.5">동물 2마리를 조합해 <b class="text-amber-300">순수 영수 / 쌍신(雙神) 영수</b>를 소환합니다. 전투 덱에 장착하면 <b class="text-sky-300">한정 스테이지 3종</b>에 입장할 수 있습니다! (최대 1개 장착)</p>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                    <div class="lg:col-span-7 glass-panel rounded-2xl p-4 sm:p-5 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-sm sm:text-base font-black text-white">십이지신 동물 선택 (12종)</h3>
-                            <button onclick="clearAllZodiacCraftSlots()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">슬롯 비우기</button>
-                        </div>
-                        <div id="zodiac-palette-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5"></div>
-                    </div>
-
-                    <div class="lg:col-span-5 glass-panel rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 border-t-2 border-t-rose-500">
+                <div class="glass-panel rounded-2xl p-4 sm:p-5 border-t-2 border-t-rose-500 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <h3 class="text-sm sm:text-base font-black text-rose-300 mb-3 text-center">십이지신 소환 제단</h3>
-                            <div class="flex items-center justify-center gap-3 my-2">
-                                <div id="zodiac-craft-slot-0" onclick="clearZodiacCraftSlot(0)" class="w-20 h-20 rounded-2xl border-2 border-dashed border-slate-600 bg-slate-900/90 flex flex-col items-center justify-center cursor-pointer hover:border-rose-400 transition">
-                                    <span class="text-2xl text-slate-600">+</span>
-                                    <span class="text-[10px] text-slate-500 mt-1">동물 1</span>
-                                </div>
-                                <span class="text-2xl font-black text-rose-400">+</span>
-                                <div id="zodiac-craft-slot-1" onclick="clearZodiacCraftSlot(1)" class="w-20 h-20 rounded-2xl border-2 border-dashed border-slate-600 bg-slate-900/90 flex flex-col items-center justify-center cursor-pointer hover:border-rose-400 transition">
-                                    <span class="text-2xl text-slate-600">+</span>
-                                    <span class="text-[10px] text-slate-500 mt-1">동물 2</span>
-                                </div>
-                            </div>
-                            <div id="zodiac-craft-preview-box" class="mt-4 p-4 rounded-xl bg-slate-950/90 border border-slate-800 flex flex-col items-center justify-center text-center min-h-[120px]">
-                                <p class="text-xs text-slate-500">왼쪽에서 십이지신 동물 2마리를 선택하면 조합 제단이 활성화됩니다.</p>
-                            </div>
+                            <h2 class="text-base sm:text-lg font-black text-rose-300">🐉 십이지신 영수 합성 제단</h2>
+                            <p class="text-xs text-slate-400">십이지신 동물 2마리를 조합해 강력한 영수 블럭을 합성합니다. (비용: 1,000 G + 마나 조각 10개)</p>
                         </div>
-                        <button id="btn-zodiac-craft-exec" onclick="executeZodiacCraft()" disabled class="w-full py-3 rounded-xl bg-gradient-to-r from-rose-600 via-amber-500 to-purple-600 hover:from-rose-500 hover:via-amber-400 hover:to-purple-500 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-white font-black text-sm shadow-lg transition">
-                            🐉 십이지신 영수 소환 (1,000 G + 마나 10)
-                        </button>
+                        <button onclick="clearAllZodiacCraftSlots()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition">슬롯 비우기</button>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        <div id="zodiac-palette-grid" class="lg:col-span-6 grid grid-cols-4 gap-2"></div>
+                        <div class="lg:col-span-6 p-4 rounded-2xl bg-slate-950/80 border border-slate-800 flex flex-col items-center gap-3">
+                            <div class="flex items-center gap-3">
+                                <div id="zodiac-craft-slot-0" onclick="clearZodiacCraftSlot(0)" class="w-20 h-20 rounded-2xl border-2 border-dashed border-slate-600 bg-slate-900/90 flex flex-col items-center justify-center cursor-pointer"></div>
+                                <span class="text-xl font-black text-rose-400">+</span>
+                                <div id="zodiac-craft-slot-1" onclick="clearZodiacCraftSlot(1)" class="w-20 h-20 rounded-2xl border-2 border-dashed border-slate-600 bg-slate-900/90 flex flex-col items-center justify-center cursor-pointer"></div>
+                            </div>
+                            <div id="zodiac-craft-preview-box" class="w-full p-3 rounded-xl bg-slate-900 border border-slate-800 text-center min-h-[84px] flex flex-col items-center justify-center"></div>
+                            <button id="btn-zodiac-craft-exec" onclick="executeZodiacCraft()" disabled class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-amber-500 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-white font-black text-sm shadow transition">영수 합성 실행 (1,000G + 마나 10)</button>
+                        </div>
                     </div>
                 </div>
             </section>
 
-            <!-- [탭 4-2] 신(神) 합성 (올림포스 10신) -->
+            <!-- [탭 7] 신 합성 (올림포스 10신) -->
             <section id="lobby-tab-god" class="hidden space-y-4">
-                <div class="glass-panel rounded-2xl p-4 border-l-4 border-l-amber-400 flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-base sm:text-lg font-black text-amber-300">⚡ 올림포스 신(神) 합성 제단 (10신 조합)</h2>
-                        <p class="text-xs text-slate-300 mt-0.5">
-                            올림포스 신 2개를 선택해 <b class="text-white">인피니티조각 10개 + 1,000 G</b>로 강림/융합시킵니다.
-                            <span class="text-emerald-300 font-bold">(전투 덱 10칸 미포함 · 전용 슬롯 1개만 장착)</span>
-                        </p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-cyan-500/40 text-xs font-black text-cyan-300">마나 조각: <span id="god-mana-count" class="text-white">3</span></span>
-                        <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-amber-400/60 text-xs font-black text-amber-300">인피니티조각: <span id="god-infinity-count" class="text-white">0</span></span>
-                        <button id="btn-god-exchange-inf" onclick="exchangeManaForInfinity()" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-600 to-yellow-500 hover:from-amber-500 hover:to-yellow-400 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-xs font-black text-white transition">
-                            인피니티조각 +1 (마나 10개)
-                        </button>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                    <div class="lg:col-span-7 glass-panel rounded-2xl p-4 sm:p-5 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-sm sm:text-base font-black text-white">올림포스 신 선택 (10종)</h3>
-                            <button onclick="clearAllGodCraftSlots()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">슬롯 비우기</button>
-                        </div>
-                        <div id="god-palette-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
-                    </div>
-
-                    <div class="lg:col-span-5 glass-panel rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 border-t-2 border-t-amber-400">
+                <div class="glass-panel rounded-2xl p-4 sm:p-5 border-t-2 border-t-amber-300 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <h3 class="text-sm sm:text-base font-black text-amber-300 mb-3 text-center">신격 융합 제단</h3>
-                            <div class="flex items-center justify-center gap-3 my-2">
-                                <div id="god-craft-slot-0" onclick="clearGodCraftSlot(0)" class="w-20 h-20 rounded-2xl border-2 border-dashed border-amber-500/50 bg-slate-900/90 flex flex-col items-center justify-center cursor-pointer hover:border-amber-300 transition">
-                                    <span class="text-2xl text-slate-600">+</span>
-                                    <span class="text-[10px] text-slate-500 mt-1">신 1</span>
-                                </div>
-                                <span class="text-2xl font-black text-amber-400">+</span>
-                                <div id="god-craft-slot-1" onclick="clearGodCraftSlot(1)" class="w-20 h-20 rounded-2xl border-2 border-dashed border-amber-500/50 bg-slate-900/90 flex flex-col items-center justify-center cursor-pointer hover:border-amber-300 transition">
-                                    <span class="text-2xl text-slate-600">+</span>
-                                    <span class="text-[10px] text-slate-500 mt-1">신 2</span>
-                                </div>
-                            </div>
-                            <div id="god-craft-preview-box" class="mt-4 p-4 rounded-xl bg-slate-950/90 border border-slate-800 flex flex-col items-center justify-center text-center min-h-[125px]">
-                                <p class="text-xs text-slate-500">왼쪽에서 올림포스 신 2개를 선택하면 신격 융합 제단이 활성화됩니다.</p>
-                            </div>
+                            <h2 class="text-base sm:text-lg font-black text-amber-200">⚡ 신(神) 합성 제단 (올림포스 10신)</h2>
+                            <p class="text-xs text-slate-400">마나 조각: <b id="god-mana-count" class="text-cyan-300">0</b> · 인피니티조각: <b id="god-infinity-count" class="text-amber-300">0</b> (합성 비용: 인피니티조각 10 + 1,000 G)</p>
                         </div>
-                        <button id="btn-god-craft-exec" onclick="executeGodCraft()" disabled class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-600 via-yellow-500 to-orange-500 hover:brightness-110 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-slate-950 font-black text-sm shadow-lg transition">
-                            ⚡ 신 합성 실행 (인피니티조각 10개 + 1,000 G)
-                        </button>
+                        <div class="flex gap-2">
+                            <button id="btn-god-exchange-inf" onclick="exchangeManaForInfinity()" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:bg-slate-800 text-xs font-black text-white transition">인피니티 +1 (마나 10)</button>
+                            <button onclick="clearAllGodCraftSlots()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition">슬롯 비우기</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        <div id="god-palette-grid" class="lg:col-span-6 grid grid-cols-3 sm:grid-cols-5 gap-2"></div>
+                        <div class="lg:col-span-6 p-4 rounded-2xl bg-slate-950/80 border border-amber-500/40 flex flex-col items-center gap-3">
+                            <div class="flex items-center gap-3">
+                                <div id="god-craft-slot-0" onclick="clearGodCraftSlot(0)" class="w-20 h-20 rounded-2xl border-2 border-dashed border-amber-500/50 bg-slate-900/90 flex flex-col items-center justify-center cursor-pointer"></div>
+                                <span class="text-xl font-black text-amber-300">+</span>
+                                <div id="god-craft-slot-1" onclick="clearGodCraftSlot(1)" class="w-20 h-20 rounded-2xl border-2 border-dashed border-amber-500/50 bg-slate-900/90 flex flex-col items-center justify-center cursor-pointer"></div>
+                            </div>
+                            <div id="god-craft-preview-box" class="w-full p-3 rounded-xl bg-slate-900 border border-slate-800 text-center min-h-[84px] flex flex-col items-center justify-center"></div>
+                            <button id="btn-god-craft-exec" onclick="executeGodCraft()" disabled class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-500 to-orange-500 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-slate-950 font-black text-sm shadow transition">신격 강림 합성 (인피니티 10 + 1,000G)</button>
+                        </div>
                     </div>
                 </div>
             </section>
 
-            <!-- [탭 5] 블럭 도감 (복구됨) -->
+            <!-- [탭 8] 블럭 도감 -->
             <section id="lobby-tab-index" class="hidden space-y-4">
-                <div class="glass-panel rounded-2xl p-4 border-l-4 border-l-indigo-500 flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-base sm:text-lg font-black text-indigo-300">블럭 도감 (<span id="index-progress-text" class="text-white">6 / 565</span>)</h2>
-                        <p class="text-xs text-slate-300 mt-0.5">발견률: <b id="index-progress-pct" class="text-amber-300">1</b>% · 원소 연성, 초월 합성, 십이지신, 올림포스 신 블럭을 모두 수집해 보세요.</p>
+                <div class="glass-panel rounded-2xl p-4 sm:p-5 border-t-2 border-t-indigo-400 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-black text-white">블럭 도감 (<span id="index-progress-text" class="text-indigo-300">0 / 0</span> · <span id="index-progress-pct">0</span>%)</h2>
+                        </div>
+                        <input id="idx-search-input" oninput="renderLobbyIndexTab()" type="text" placeholder="블럭 이름 검색..." class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-indigo-400">
                     </div>
-                    <input id="idx-search-input" type="text" oninput="renderLobbyIndexTab()" placeholder="블럭 이름 검색..." class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:border-indigo-400 focus:outline-none">
+                    <div class="flex flex-wrap gap-1.5">
+                        <button id="idx-filter-all" onclick="setIndexFilter('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">전체</button>
+                        <button id="idx-filter-discovered" onclick="setIndexFilter('discovered')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border-slate-800 border hover:bg-slate-800 transition">발견</button>
+                        <button id="idx-filter-merged" onclick="setIndexFilter('merged')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border-slate-800 border hover:bg-slate-800 transition">초월</button>
+                        <button id="idx-filter-undiscovered" onclick="setIndexFilter('undiscovered')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border-slate-800 border hover:bg-slate-800 transition">미발견</button>
+                    </div>
+                    <div id="block-index-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 max-h-[520px] overflow-y-auto pr-1"></div>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <button id="idx-filter-all" onclick="setIndexFilter('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">전체 보기</button>
-                    <button id="idx-filter-discovered" onclick="setIndexFilter('discovered')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800 transition">발견 완료</button>
-                    <button id="idx-filter-merged" onclick="setIndexFilter('merged')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800 transition">초월 합성</button>
-                    <button id="idx-filter-undiscovered" onclick="setIndexFilter('undiscovered')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800 transition">미발견</button>
-                </div>
-                <div id="block-index-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
             </section>
 
-            <!-- [탭 6] 원소 상점 (복구됨) -->
+            <!-- [탭 9] 원소 상점 -->
             <section id="lobby-tab-shop" class="hidden space-y-4">
-                <div class="glass-panel rounded-2xl p-4 border-l-4 border-l-amber-500">
-                    <h2 class="text-base sm:text-lg font-black text-amber-300">원소 상점 & 영구 강화</h2>
-                    <p class="text-xs text-slate-300 mt-0.5">전투 시작 조건을 영구적으로 강화하거나 새로운 자연 원소를 해금하세요.</p>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="glass-panel rounded-2xl p-4 flex items-center justify-between gap-3 border border-amber-500/30">
-                        <div>
-                            <div class="text-xs font-black text-amber-300">초기 코인 강화 (Lv.<span id="upg-coin-lv">0</span>)</div>
-                            <div class="text-sm font-black text-white mt-0.5">전투 시작 코인: <span id="upg-coin-total" class="text-amber-200">150</span></div>
+                <div class="glass-panel rounded-2xl p-4 sm:p-5 border-t-2 border-t-amber-400 space-y-4">
+                    <h2 class="text-base sm:text-lg font-black text-white">영구 성역 강화 & 원소 상점</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-3">
+                            <div>
+                                <div class="font-black text-amber-300 text-sm">초기 전투 코인 강화 Lv.<span id="upg-coin-lv">0</span></div>
+                                <div class="text-xs text-slate-400">전투 시작 코인: <b id="upg-coin-total" class="text-white">150</b></div>
+                            </div>
+                            <button id="btn-buy-coin-upg" onclick="buyStartCoinUpgrade()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:bg-slate-800 text-white font-black text-xs transition shrink-0">강화</button>
                         </div>
-                        <button id="btn-buy-coin-upg" onclick="buyStartCoinUpgrade()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-black text-xs transition shrink-0">강화 (150 G)</button>
-                    </div>
-                    <div class="glass-panel rounded-2xl p-4 flex items-center justify-between gap-3 border border-rose-500/30">
-                        <div>
-                            <div class="text-xs font-black text-rose-300">성역 결계 강화 (Lv.<span id="upg-life-lv">0</span>)</div>
-                            <div class="text-sm font-black text-white mt-0.5">최대 결계 체력: <span id="upg-life-total" class="text-rose-200">20</span></div>
+                        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-3">
+                            <div>
+                                <div class="font-black text-rose-300 text-sm">결계 최대 체력 강화 Lv.<span id="upg-life-lv">0</span></div>
+                                <div class="text-xs text-slate-400">결계 최대 체력: <b id="upg-life-total" class="text-white">20</b></div>
+                            </div>
+                            <button id="btn-buy-life-upg" onclick="buyMaxLifeUpgrade()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:bg-slate-800 text-white font-black text-xs transition shrink-0">강화</button>
                         </div>
-                        <button id="btn-buy-life-upg" onclick="buyMaxLifeUpgrade()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-black text-xs transition shrink-0">강화 (150 G)</button>
                     </div>
+                    <div id="shop-elements-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
                 </div>
-                <div id="shop-elements-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
             </section>
         </main>
     </div>
 
     <!-- ======================================================================== -->
-    <!-- 2. 인게임 디펜스 화면 (BATTLE VIEW)                                      -->
+    <!-- 2. 전투 화면 (BATTLE VIEW)                                               -->
     <!-- ======================================================================== -->
     <div id="battle-view" class="hidden min-h-screen flex flex-col justify-between">
-        <header class="w-full border-b border-slate-800 bg-slate-950/95 backdrop-blur-md sticky top-0 z-30">
-            <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5">
+        <header class="w-full border-b border-slate-800/90 bg-slate-950/95 backdrop-blur-md sticky top-0 z-30">
+            <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2">
                     <button onclick="returnToLobbyFromBattle()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">
                         ← 로비로
                     </button>
                     <div>
                         <div class="flex items-center gap-2">
-                            <span id="battle-stage-title" class="font-black text-sm sm:text-base text-white">STAGE 1. 이글거리는 화염 성역</span>
-                            <span id="battle-boss-badge" class="hidden px-2 py-0.5 rounded bg-rose-950 border border-rose-500 text-[10px] font-black text-rose-300 animate-pulse">BOSS WAVE</span>
+                            <h2 id="battle-stage-title" class="font-title text-sm sm:text-lg text-white leading-none">STAGE 1. 이글거리는 화염 성역</h2>
+                            <span id="battle-boss-badge" class="hidden px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-black animate-pulse">BOSS WAVE</span>
                         </div>
-                        <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
-                            <span id="battle-rail-badge" class="px-2 py-0.5 rounded bg-cyan-950/90 border border-cyan-500/50 text-[10px] font-black text-cyan-300">레일 #01 · S자 용암 협곡</span>
-                            <button onclick="rerollBattleRailMap()" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-900 border border-slate-600 hover:border-indigo-400 text-[10px] font-bold text-amber-300 transition" title="20종 레일 중 다른 경로로 무작위 변경">
-                                🎲 레일 변경
-                            </button>
-                            <span id="bt-autosave-pill" class="text-[10px] text-emerald-400 font-bold">자동 저장 활성</span>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span id="battle-rail-badge" class="text-[10px] text-cyan-300 font-bold">레일 #01 · S자 용암 협곡</span>
+                            <button onclick="rerollBattleRailMap()" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-bold transition">레일 변경</button>
                         </div>
                     </div>
                 </div>
@@ -576,6 +540,10 @@
                 </div>
 
                 <div class="flex items-center gap-1.5 sm:gap-2">
+                    <!-- 특수 블럭(이블리스 / 이즈라엘) 상단 스킬 발동칸 -->
+                    <button id="btn-battle-special-skill" onclick="triggerEquippedSpecialSkill()" class="hidden px-3 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 via-rose-500 to-amber-500 hover:brightness-110 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-white font-black text-xs sm:text-sm shadow-lg transition animate-pulse">
+                        ⚡ 스킬 발동
+                    </button>
                     <button id="btn-battle-wave" onclick="startBattleWave()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-white font-black text-xs sm:text-sm shadow-lg transition">
                         WAVE 1 시작
                     </button>
@@ -641,14 +609,15 @@
 
                     <div class="glass-panel rounded-2xl p-3">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs font-black text-white">장착 전투 덱 (최대 10종) + <span class="text-amber-300">⚡ 신 전용 슬롯 (1칸)</span></span>
+                            <span class="text-xs font-black text-white">장착 전투 덱 (최대 10종) + <span class="text-amber-300">⚡ 신 전용</span><span id="battle-special-slot-label" class="hidden"> + <span class="text-purple-300">🔥 특수 전용</span></span></span>
                             <button id="btn-deselect-deck" onclick="deselectDeckSlot()" class="hidden px-2.5 py-1 rounded-lg bg-rose-950 border border-rose-500/60 text-[11px] font-bold text-rose-300 hover:bg-rose-900 transition">
                                 ✕ 배치 선택 해제
                             </button>
                         </div>
                         <div class="flex flex-col sm:flex-row gap-2">
                             <div id="battle-deck-bar" class="flex-1 grid grid-cols-5 sm:grid-cols-10 gap-1.5"></div>
-                            <div id="battle-god-slot-bar" class="sm:w-28 shrink-0"></div>
+                            <div id="battle-god-slot-bar" class="sm:w-24 shrink-0"></div>
+                            <div id="battle-special-slot-bar" class="hidden sm:w-24 shrink-0"></div>
                         </div>
                     </div>
                 </div>
@@ -841,37 +810,41 @@
         </div>
     </div>
 
-    <!-- ======================================================================== -->
-    <!-- 5. 코드 저장 / 불러오기 모달                                             -->
-    <!-- ======================================================================== -->
-    <div id="modal-save-code" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-sky-500/50 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <div>
-                    <h3 class="text-lg font-black text-white">세이브 코드 저장 / 불러오기</h3>
-                    <p class="text-xs text-sky-300 mt-0.5">현재 진행 상황을 텍스트 코드로 백업하거나 다른 기기에서 복원하세요.</p>
-                </div>
-                <button onclick="closeSaveCodeModal()" class="text-slate-400 hover:text-white text-sm font-black px-2 py-1">✕</button>
+    <!-- 비밀 코드 보상 선택 모달 (이블리스 / 이즈라엘 택 1) -->
+    <div id="modal-special-code-pick" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-purple-500/60 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4">
+            <div class="text-center border-b border-slate-800 pb-3">
+                <span class="px-2.5 py-0.5 rounded-full bg-purple-950 border border-purple-400/60 text-[11px] font-black text-purple-200">SECRET CODE UNLOCKED</span>
+                <h3 class="font-title text-2xl text-amber-300 mt-2">특수 블럭 단 1종 선택</h3>
+                <p class="text-xs text-slate-300 mt-1">아래 두 블럭 중 <b class="text-rose-300">단 하나만</b> 선택해 영구 획득할 수 있습니다. (공격력 450 · 전용 슬롯 & 상단 스킬 발동 지원)</p>
             </div>
-
-            <div class="space-y-2">
-                <div class="flex items-center justify-between">
-                    <label class="text-xs font-black text-emerald-300">내 세이브 코드 (복사해서 보관)</label>
-                    <div class="flex gap-1.5">
-                        <button onclick="refreshExportSaveCode()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 transition">최신 갱신</button>
-                        <button onclick="copyExportSaveCode()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-[11px] font-black text-white transition">코드 복사</button>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button onclick="claimSpecialBlock('special_iblis')" class="p-4 rounded-2xl bg-gradient-to-br from-rose-950/90 via-slate-900 to-black border-2 border-rose-500/70 hover:border-amber-400 hover:scale-[1.02] transition text-left flex flex-col justify-between gap-2 shadow-xl">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-3xl">😈</span>
+                            <span class="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-black">공격력 450</span>
+                        </div>
+                        <h4 class="font-black text-white text-base mt-2">이블리스 블럭</h4>
+                        <p class="text-[11px] text-rose-200/90 font-bold mt-0.5">전용 스킬: [지옥불 심판]</p>
+                        <p class="text-[11px] text-slate-300 mt-1 leading-relaxed">전장의 모든 적에게 <b>6.0배 광역 지옥불 피해</b> + 강력한 화상 도트 + 장갑/취약 붕괴를 부여합니다.</p>
                     </div>
-                </div>
-                <textarea id="save-code-export" readonly rows="4" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-[11px] font-mono text-emerald-200 break-all focus:outline-none"></textarea>
-            </div>
-
-            <div class="space-y-2 pt-2 border-t border-slate-800">
-                <label class="text-xs font-black text-sky-300 block">세이브 코드 불러오기 (코드 붙여넣기)</label>
-                <textarea id="save-code-import" rows="3" placeholder="EBD1:... 으로 시작하는 세이브 코드를 여기에 붙여넣으세요." class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-[11px] font-mono text-white placeholder-slate-500 break-all focus:border-sky-400 focus:outline-none"></textarea>
-                <button onclick="applyImportSaveCode()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-black text-sm shadow-lg transition">
-                    세이브 코드로 데이터 복원하기
+                    <div class="w-full py-2 rounded-xl bg-rose-600 text-white font-black text-xs text-center">이블리스 선택하기</div>
+                </button>
+                <button onclick="claimSpecialBlock('special_izrael')" class="p-4 rounded-2xl bg-gradient-to-br from-sky-950/90 via-slate-900 to-black border-2 border-sky-400/70 hover:border-amber-300 hover:scale-[1.02] transition text-left flex flex-col justify-between gap-2 shadow-xl">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-3xl">👼</span>
+                            <span class="px-2 py-0.5 rounded bg-sky-500 text-slate-950 text-[10px] font-black">공격력 450</span>
+                        </div>
+                        <h4 class="font-black text-white text-base mt-2">이즈라엘 블럭</h4>
+                        <p class="text-[11px] text-sky-200/90 font-bold mt-0.5">전용 스킬: [천상의 단죄]</p>
+                        <p class="text-[11px] text-slate-300 mt-1 leading-relaxed">전장의 모든 적에게 <b>방어력 100% 무시 5.5배 신성 광선</b> + 시간 정지 + 성역 결계 체력을 <b>+3 회복</b>합니다.</p>
+                    </div>
+                    <div class="w-full py-2 rounded-xl bg-sky-500 text-slate-950 font-black text-xs text-center">이즈라엘 선택하기</div>
                 </button>
             </div>
+            <button onclick="document.getElementById('modal-special-code-pick').classList.add('hidden')" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition">나중에 선택하기</button>
         </div>
     </div>
 
@@ -922,6 +895,8 @@
             inventory: [],
             equippedIds: [],
             equippedGodId: null,
+            equippedSpecialId: null,
+            claimedSpecialCode: false,
             clearedStages: [],
             upgrades: { startCoinLv: 0, maxLifeLv: 0 },
             savedBattle: null
@@ -944,6 +919,10 @@
             set equippedIds(v) { gameData.equippedIds = v; },
             get equippedGodId() { return gameData.equippedGodId; },
             set equippedGodId(v) { gameData.equippedGodId = v; },
+            get equippedSpecialId() { return gameData.equippedSpecialId; },
+            set equippedSpecialId(v) { gameData.equippedSpecialId = v; },
+            get claimedSpecialCode() { return gameData.claimedSpecialCode; },
+            set claimedSpecialCode(v) { gameData.claimedSpecialCode = v; },
             get clearedStages() { return gameData.clearedStages; },
             set clearedStages(v) { gameData.clearedStages = v; },
             get upgrades() { return gameData.upgrades; },
@@ -987,6 +966,8 @@
                 inventory: gameData.inventory,
                 equippedIds: gameData.equippedIds,
                 equippedGodId: gameData.equippedGodId,
+                equippedSpecialId: gameData.equippedSpecialId,
+                claimedSpecialCode: gameData.claimedSpecialCode,
                 clearedStages: gameData.clearedStages,
                 upgrades: gameData.upgrades,
                 savedBattle: gameData.savedBattle,
@@ -1059,6 +1040,8 @@
                     if (gameData.inventory.length === 0) createDefaultStarterInventory();
                     gameData.equippedIds = Array.isArray(parsed.equippedIds) ? parsed.equippedIds.filter(id => gameData.inventory.some(it => it.uid === id)) : [];
                     gameData.equippedGodId = (typeof parsed.equippedGodId === 'string' && gameData.inventory.some(it => it.uid === parsed.equippedGodId)) ? parsed.equippedGodId : null;
+                    gameData.equippedSpecialId = (typeof parsed.equippedSpecialId === 'string' && gameData.inventory.some(it => it.uid === parsed.equippedSpecialId)) ? parsed.equippedSpecialId : null;
+                    gameData.claimedSpecialCode = Boolean(parsed.claimedSpecialCode);
                     if (gameData.equippedIds.length === 0 && gameData.inventory.length > 0) gameData.equippedIds = gameData.inventory.slice(0, 10).map(it => it.uid);
                     gameData.clearedStages = Array.isArray(parsed.clearedStages) ? parsed.clearedStages : [];
                     gameData.upgrades = {
@@ -1180,12 +1163,16 @@
             const k2 = parts[1] || 'life';
             const c1 = ELEMENTS[k1]?.color || rec.color || '#38bdf8';
             const c2 = ELEMENTS[k2]?.color || '#facc15';
-            const uid = rec.key.replace(/[^a-zA-Z0-9]/g, '_') + '_' + Math.random().toString(36).slice(2, 6);
-
+            const uid = `${(rec.key || 'blk').replace(/[^a-zA-Z0-9_]/g, '_')}_${Math.random().toString(36).slice(2, 6)}`;
+            const t = rec.type || 'splash_burn';
             let turretCore = '';
-            const t = rec.type;
-
-            if (rec.isGodBlock && rec.emoji) {
+            if (rec.isSpecialBlock && rec.emoji) {
+                turretCore = `
+                    <circle cx="20" cy="20" r="15.5" fill="url(#rg_${uid})" stroke="${c1}" stroke-width="2.2"/>
+                    <polygon points="20,2 23,7 17,7" fill="${c2}"/>
+                    <text x="20" y="25.5" text-anchor="middle" font-size="18">${rec.emoji}</text>
+                `;
+            } else if (rec.isGodBlock && rec.emoji) {
                 // 올림포스 신 전용 황금 후광 엠블럼
                 turretCore = `
                     <circle cx="20" cy="20" r="15.5" fill="url(#rg_${uid})" stroke="#fde047" stroke-width="2" stroke-dasharray="4 2"/>
@@ -1340,7 +1327,7 @@
         };
 
         const BLOCK_MERGE_RECIPES = [
-            { id: 'merge_tidal_sanctuary', matA: 'water+water', matB: 'grass+grass', elemPair: ['water', 'life'], name: '태초의 해일성소', rarity: 'mythic', cost: 85, dmg: 44, fireRate: 1.25, range: 3.2, type: 'tidal_sanctuary', color: '#38bdf8', desc: '주변 아군 블럭 공격·공속 +30% 오라 증폭 + 광역 파동 둔화 + 타격 시 코인 수급!' },
+            { id: 'merge_tidal_sanctuary', matA: 'water+water', matB: 'grass+grass', elemPair: ['water', 'life'], name: '태초의 해일성소', rarity: 'mythic', cost: 85, dmg: 44, fireRate: 0.85, range: 3.2, type: 'tidal_sanctuary', color: '#38bdf8', desc: '주변 아군 블럭 공격·공속 +30% 오라 증폭 + 광역 파동 둔화 + 타격 시 코인 수급!' },
             { id: 'merge_magma_core', matA: 'fire+fire', matB: 'fire+grass', elemPair: ['lava', 'earth'], name: '마그마 지각핵', rarity: 'mythic', cost: 90, dmg: 74, fireRate: 1.0, range: 3.3, type: 'nuclear_fallout', color: '#f97316', desc: '용암 화염탑 + 화염 포자탄 융합! 지각을 뒤흔드는 용암 폭발과 불타는 마그마 지대를 남깁니다.' },
             { id: 'merge_venom_tempest', matA: 'wind+wind', matB: 'grass+water', elemPair: ['poison', 'storm'], name: '역병 폭풍제단', rarity: 'legend', cost: 80, dmg: 48, fireRate: 1.3, range: 3.4, type: 'multi_scatter', color: '#a3e635', desc: '질풍 산탄포 + 맹독 늪지대 융합! 맹독이 깃든 5갈래 폭풍 산탄을 난사해 전염성 맹독을 퍼뜨립니다.' },
             { id: 'merge_abyss_supernova', matA: 'lightning+lightning', matB: 'dark+dark', elemPair: ['lightning', 'dark'], name: '심연의 초신성', rarity: 'mythic', cost: 115, dmg: 94, fireRate: 1.15, range: 3.7, type: 'chain_stun', color: '#c084fc', desc: '초신성 연쇄 전격이 최대 7명의 적에게 튀며 감전 기절과 방어 붕괴를 동시 부여합니다.' },
@@ -1418,12 +1405,14 @@
             { id: 'zodiac_dragon',  emoji: '🐉', animal: '용(진)',    name: '여의주 진(辰) 청룡',    elemPair: ['lightning', 'storm'],  rarity: 'mythic', cost: 115, dmg: 108, fireRate: 1.15, range: 3.9, type: 'chain_stun',    color: '#38bdf8', desc: '[고증: 승천하는 뇌우] 여의주의 힘으로 다수의 적에게 연쇄 번개와 기절을 내립니다.' },
             { id: 'zodiac_snake',   emoji: '🐍', animal: '뱀(사)',    name: '맹독신 사(巳) 현사',    elemPair: ['poison', 'dark'],      rarity: 'legend', cost: 85,  dmg: 62,  fireRate: 1.10, range: 3.1, type: 'hazard_zone',   color: '#a3e635', desc: '[고증: 치명적인 독니] 경로에 맹독 늪지를 깔아 적을 둔화·중독시킵니다.' },
             { id: 'zodiac_horse',   emoji: '🐴', animal: '말(오)',    name: '질풍신 오(午) 적토마',  elemPair: ['wind', 'fire'],        rarity: 'legend', cost: 80,  dmg: 54,  fireRate: 1.35, range: 3.5, type: 'multi_scatter', color: '#fb7185', desc: '[고증: 천리마의 질주] 전방으로 다중 화염 돌풍 산탄을 빠르게 연사합니다.' },
-            { id: 'zodiac_sheep',   emoji: '🐑', animal: '양(미)',    name: '평화신 미(未) 백양',    elemPair: ['water', 'holy'],       rarity: 'legend', cost: 80,  dmg: 44,  fireRate: 1.20, range: 3.3, type: 'tidal_sanctuary', color: '#bae6fd', desc: '[고증: 온화한 축복] 아군 오라 버프, 광역 감속, 코인 수급을 동시에 부여합니다.' },
-            { id: 'zodiac_monkey',  emoji: '🐒', animal: '원숭이(신)',name: '제천대성 신(申) 미후',  elemPair: ['chaos', 'lightning'],  rarity: 'mythic', cost: 100, dmg: 82,  fireRate: 1.28, range: 3.4, type: 'chain_stun',    color: '#ec4899', desc: '[고증: 기묘한 둔갑술] 예측 불가능한 연쇄 충격으로 적들을 혼란·기절시킵니다.' },
-            { id: 'zodiac_rooster', emoji: '🐓', animal: '닭(유)',    name: '여명신 유(酉) 금계',    elemPair: ['light', 'solar'],      rarity: 'mythic', cost: 95,  dmg: 88,  fireRate: 1.08, range: 4.1, type: 'holy_laser',    color: '#fef08a', desc: '[고증: 새벽을 깨우는 빛] 장갑을 100% 무시하는 여명의 성광 레이저를 발사합니다.' },
-            { id: 'zodiac_dog',     emoji: '🐕', animal: '개(술)',    name: '수호신 술(戌) 삽살',    elemPair: ['metal', 'soul'],       rarity: 'legend', cost: 85,  dmg: 78,  fireRate: 0.95, range: 4.5, type: 'sniper',        color: '#94a3b8', desc: '[고증: 충직한 파수꾼] 초장거리에서 침입자를 정밀 치명타 저격합니다.' },
-            { id: 'zodiac_pig',     emoji: '🐷', animal: '돼지(해)',  name: '복덕신 해(亥) 황금돈',  elemPair: ['fire', 'crystal'],     rarity: 'legend', cost: 85,  dmg: 66,  fireRate: 1.05, range: 3.1, type: 'splash_burn',   color: '#f472b6', desc: '[고증: 풍요와 복] 황금 폭발을 일으켜 광역 화염 피해와 화상을 입힙니다.' }
+            { id: 'zodiac_sheep',   emoji: '🐑', animal: '양(미)',    name: '평화신 미(未) 백양',    elemPair: ['water', 'holy'],       rarity: 'legend', cost: 80,  dmg: 44,  fireRate: 1.20, range: 3.3, type: 'tidal_sanctuary', color: '#bae6fd', desc: '[고증: 온화한 축복] 아군 오라 버프, 광역 감속, 코인 수급을 동시에 부여합니다.' }
         ];
+
+        const SPECIAL_CODE_BLOCKS = [
+            { id: 'special_iblis', emoji: '😈', title: '타락한 지옥불의 군주', name: '이블리스 블럭', elemPair: ['fire', 'dark'], rarity: 'mythic', cost: 160, dmg: 450, fireRate: 1.25, range: 4.5, type: 'splash_burn', color: '#f43f5e', skillName: '지옥불 심판', desc: '[전용 스킬: 지옥불 심판] 전장의 모든 적에게 6.0배 광역 지옥불 피해 + 화상 도트 + 방어/취약 붕괴를 부여합니다.' },
+            { id: 'special_izrael', emoji: '👼', title: '천상의 심판 대천사', name: '이즈라엘 블럭', elemPair: ['holy', 'light'], rarity: 'mythic', cost: 160, dmg: 450, fireRate: 1.25, range: 4.7, type: 'holy_laser', color: '#38bdf8', skillName: '천상의 단죄', desc: '[전용 스킬: 천상의 단죄] 전장의 모든 적에게 방어력 100% 무시 5.5배 신성 광선 + 시간 정지 + 성역 결계 체력을 +3 회복합니다.' }
+        ];
+        const SECRET_CODE_ANSWER = 'Elemental Fusion Block Defense';
 
         const GOD_SYNTHESIS_LIST = [
             { id: 'god_zeus',       emoji: '⚡', title: '천공과 뇌전의 왕', name: '제우스 (Zeus)',       elemPair: ['lightning', 'solar'],  rarity: 'mythic', cost: 160, dmg: 240, fireRate: 1.35, range: 4.5, type: 'chain_stun',      color: '#facc15', desc: '[신격 권능] 하늘의 번개로 다수의 적을 연쇄 강타하고 기절시킵니다.' },
@@ -1468,60 +1457,39 @@
                     if (HANDCRAFTED_RECIPES[pairKey]) {
                         BLOCK_RECIPES[pairKey] = { key: pairKey, elemPair: [k1, k2], ...HANDCRAFTED_RECIPES[pairKey] };
                     } else {
-                        const e1 = ELEMENTS[k1], e2 = ELEMENTS[k2];
-                        const pSum = tierPower[k1] + tierPower[k2];
-                        let rarity = 'common';
-                        if (pSum >= 10) rarity = 'mythic';
-                        else if (pSum >= 8) rarity = 'legend';
-                        else if (pSum >= 6) rarity = 'epic';
-                        else if (pSum >= 4) rarity = 'rare';
+                        const p = (tierPower[k1] || 1) + (tierPower[k2] || 1);
+                        const rarity = p >= 11 ? 'mythic' : (p >= 9 ? 'legend' : (p >= 6 ? 'epic' : (p >= 4 ? 'rare' : 'common')));
+                        const el1 = ELEMENTS[k1], el2 = ELEMENTS[k2];
                         BLOCK_RECIPES[pairKey] = {
-                            key: pairKey, elemPair: [k1, k2],
-                            name: k1 === k2 ? `${e1.name}의 정점탑` : `${e1.name}·${e2.name} 융합포`,
-                            rarity, cost: Math.min(175, 40 + pSum * 11),
-                            dmg: Math.max(20, Math.round((15 + pSum * 9.5) * 0.44)),
-                            fireRate: +(0.80 + (pSum % 4) * 0.06).toFixed(2),
-                            range: +(2.5 + Math.min(1.5, pSum * 0.13)).toFixed(2),
-                            type: tierPower[k2] >= tierPower[k1] ? typeByElem[k2] : typeByElem[k1],
-                            color: e2.color,
-                            desc: `${e1.name}과 ${e2.name}의 힘이 결합된 ${RARITY_INFO[rarity].label} 등급 원소 방어탑입니다.`
+                            key: pairKey,
+                            elemPair: [k1, k2],
+                            name: k1 === k2 ? `${el1.name} 정점탑` : `${el1.name}·${el2.name} 융합탑`,
+                            rarity,
+                            cost: 35 + p * 6,
+                            dmg: 18 + p * 9,
+                            fireRate: +(0.88 + (p % 4) * 0.08).toFixed(2),
+                            range: +(2.6 + p * 0.14).toFixed(2),
+                            type: typeByElem[k2] || typeByElem[k1] || 'splash_burn',
+                            color: el2.color || el1.color,
+                            desc: `${el1.name}와 ${el2.name}의 기운이 결합된 ${rarity} 등급 원소 블럭입니다.`
                         };
                     }
                 }
             }
-
-            Object.keys(HANDCRAFTED_RECIPES).forEach(k => {
-                if (BLOCK_RECIPES[k]) {
-                    BLOCK_RECIPES[k].dmg = Math.max(20, Math.round(BLOCK_RECIPES[k].dmg * 0.72));
-                    BLOCK_RECIPES[k].fireRate = +Math.max(0.65, BLOCK_RECIPES[k].fireRate * 0.90).toFixed(2);
-                }
-            });
-
             BLOCK_MERGE_RECIPES.forEach(mr => {
-                BLOCK_RECIPES[mr.id] = {
-                    key: mr.id, elemPair: mr.elemPair, isMergedBlock: true, matA: mr.matA, matB: mr.matB,
-                    name: mr.name, rarity: mr.rarity, cost: mr.cost,
-                    dmg: Math.max(20, Math.round(mr.dmg * 0.45)),
-                    fireRate: +Math.max(0.75, mr.fireRate * 0.90).toFixed(2),
-                    range: mr.range, type: mr.type, color: mr.color, desc: mr.desc
-                };
+                BLOCK_RECIPES[mr.id] = { key: mr.id, isMergedBlock: true, ...mr };
             });
-
-            Object.values(BLOCK_RECIPES).forEach(rec => { if (rec.dmg <= 10) rec.dmg = 20; });
-
             ZODIAC_ANIMALS.forEach(z => {
-                BLOCK_RECIPES[z.id] = {
-                    key: z.id, elemPair: z.elemPair, isZodiacBlock: true, emoji: z.emoji, animal: z.animal,
-                    name: z.name, rarity: z.rarity, cost: z.cost, dmg: z.dmg, fireRate: z.fireRate,
-                    range: z.range, type: z.type, color: z.color, desc: z.desc
-                };
+                BLOCK_RECIPES[z.id] = { key: z.id, isZodiacBlock: true, ...z };
             });
-
             GOD_SYNTHESIS_LIST.forEach(g => {
-                BLOCK_RECIPES[g.id] = {
-                    key: g.id, elemPair: g.elemPair, isGodBlock: true, emoji: g.emoji, title: g.title,
-                    name: g.name, rarity: 'mythic', cost: g.cost, dmg: g.dmg, fireRate: g.fireRate,
-                    range: g.range, type: g.type, color: g.color, desc: g.desc
+                BLOCK_RECIPES[g.id] = { key: g.id, isGodBlock: true, ...g };
+            });
+            SPECIAL_CODE_BLOCKS.forEach(sp => {
+                BLOCK_RECIPES[sp.id] = {
+                    key: sp.id, isSpecialBlock: true, emoji: sp.emoji, title: sp.title, elemPair: sp.elemPair,
+                    name: sp.name, rarity: 'mythic', cost: sp.cost, dmg: sp.dmg, fireRate: sp.fireRate,
+                    range: sp.range, type: sp.type, color: sp.color, skillName: sp.skillName, desc: sp.desc
                 };
             });
         })();
@@ -1818,9 +1786,12 @@
         }
 
         function renderLobbyDeckTab() {
-            document.getElementById('equipped-count-text').textContent = appState.equippedIds.length;
-            document.getElementById('storage-count-text').textContent = appState.inventory.length;
+            const eqCntEl = document.getElementById('equipped-count-text');
+            if (eqCntEl) eqCntEl.textContent = appState.equippedIds.length;
+            const stCntEl = document.getElementById('storage-count-text');
+            if (stCntEl) stCntEl.textContent = appState.inventory.length;
             const eqGrid = document.getElementById('lobby-equipped-grid');
+            if (!eqGrid) return;
             eqGrid.innerHTML = '';
             for (let i = 0; i < 10; i++) {
                 const uid = appState.equippedIds[i];
@@ -1840,19 +1811,22 @@
             }
 
             const stGrid = document.getElementById('lobby-storage-grid');
-            stGrid.innerHTML = '';
-            appState.inventory.forEach(item => {
-                const rec = BLOCK_RECIPES[item.recipeKey];
-                if (!rec) return;
-                const rInfo = RARITY_INFO[rec.rarity] || RARITY_INFO.common;
-                const isGod = Boolean(rec.isGodBlock);
-                const isEq = isGod ? (appState.equippedGodId === item.uid) : appState.equippedIds.includes(item.uid);
-                const sellGold = Math.max(15, Math.round(rec.cost * 0.35));
-                const card = document.createElement('div');
-                card.className = `p-2.5 rounded-xl bg-slate-900 border ${isEq ? (isGod ? 'border-amber-300 ring-2 ring-amber-400/70' : 'border-amber-400 ring-1 ring-amber-400/50') : 'border-slate-800'} flex flex-col justify-between gap-1.5`;
-                card.innerHTML = `<div class="flex items-center justify-between"><span class="text-[9px] font-black px-1.5 py-0.5 rounded ${isGod ? 'bg-amber-950 text-amber-200 border border-amber-400/70' : rInfo.badgeBg}">${isGod ? '⚡ 신' : rInfo.label}</span>${isEq ? `<span class="text-[9px] font-black text-amber-300">${isGod ? '신 전용장착' : '장착중'}</span>` : ''}</div><div onclick="toggleEquipInventoryItem('${item.uid}')" class="cursor-pointer flex flex-col items-center text-center py-1">${renderBlockSVG(rec, 36, 1)}<div class="font-bold text-white text-xs truncate w-full mt-1">${rec.name}</div><div class="text-[10px] text-slate-400">공격 ${rec.dmg} · 사거리 ${rec.range}</div></div><div class="grid grid-cols-2 gap-1 pt-1 border-t border-slate-800/80"><button onclick="toggleEquipInventoryItem('${item.uid}')" class="py-1 rounded ${isGod ? 'bg-amber-950 hover:bg-amber-900 text-amber-200' : 'bg-indigo-950 hover:bg-indigo-900 text-indigo-200'} text-[10px] font-bold">${isEq ? '해제' : (isGod ? '신 장착' : '장착')}</button><button onclick="sellInventoryItem('${item.uid}')" class="py-1 rounded bg-slate-800 hover:bg-rose-950 text-[10px] font-bold text-rose-300">+${sellGold}G</button></div>`;
-                stGrid.appendChild(card);
-            });
+            if (stGrid) {
+                stGrid.innerHTML = '';
+                appState.inventory.forEach(item => {
+                    const rec = BLOCK_RECIPES[item.recipeKey];
+                    if (!rec) return;
+                    const rInfo = RARITY_INFO[rec.rarity] || RARITY_INFO.common;
+                    const isGod = Boolean(rec.isGodBlock);
+                    const isSpecial = Boolean(rec.isSpecialBlock);
+                    const isEq = isSpecial ? (appState.equippedSpecialId === item.uid) : (isGod ? (appState.equippedGodId === item.uid) : appState.equippedIds.includes(item.uid));
+                    const sellGold = Math.max(15, Math.round(rec.cost * 0.35));
+                    const card = document.createElement('div');
+                    card.className = `p-2.5 rounded-xl bg-slate-900 border ${isEq ? (isSpecial ? 'border-purple-400 ring-2 ring-purple-400/70' : (isGod ? 'border-amber-300 ring-2 ring-amber-400/70' : 'border-amber-400 ring-1 ring-amber-400/50')) : 'border-slate-800'} flex flex-col justify-between gap-1.5`;
+                    card.innerHTML = `<div class="flex items-center justify-between"><span class="text-[9px] font-black px-1.5 py-0.5 rounded ${isSpecial ? 'bg-purple-950 text-purple-200 border border-purple-400/70' : (isGod ? 'bg-amber-950 text-amber-200 border border-amber-400/70' : rInfo.badgeBg)}">${isSpecial ? '🔥 특수' : (isGod ? '⚡ 신' : rInfo.label)}</span>${isEq ? `<span class="text-[9px] font-black ${isSpecial ? 'text-purple-300' : 'text-amber-300'}">${isSpecial ? '특수 전용장착' : (isGod ? '신 전용장착' : '장착중')}</span>` : ''}</div><div onclick="toggleEquipInventoryItem('${item.uid}')" class="cursor-pointer flex flex-col items-center text-center py-1">${renderBlockSVG(rec, 36, 1)}<div class="font-bold text-white text-xs truncate w-full mt-1">${rec.name}</div><div class="text-[10px] text-slate-400">공격 ${rec.dmg} · 사거리 ${rec.range}</div></div><div class="grid grid-cols-2 gap-1 pt-1 border-t border-slate-800/80"><button onclick="toggleEquipInventoryItem('${item.uid}')" class="py-1 rounded ${isSpecial ? 'bg-purple-950 hover:bg-purple-900 text-purple-200' : (isGod ? 'bg-amber-950 hover:bg-amber-900 text-amber-200' : 'bg-indigo-950 hover:bg-indigo-900 text-indigo-200')} text-[10px] font-bold">${isEq ? '해제' : (isSpecial ? '특수 장착' : (isGod ? '신 장착' : '장착'))}</button><button onclick="sellInventoryItem('${item.uid}')" class="py-1 rounded bg-slate-800 hover:bg-rose-950 text-[10px] font-bold text-rose-300">+${sellGold}G</button></div>`;
+                    stGrid.appendChild(card);
+                });
+            }
 
             // 신(神) 합성 전용 슬롯 카드 렌더링
             const godCard = document.getElementById('lobby-god-slot-card');
@@ -1867,6 +1841,61 @@
                     godCard.innerHTML = `<span class="text-xs text-slate-400">장착된 신(神) 블럭이 없습니다. 신 합성 탭에서 올림포스 신을 합성하거나 아래 인벤토리에서 [신 장착]을 눌러주세요.</span>`;
                 }
             }
+            // 특수 전용 슬롯 섹션 (코드를 입력해 획득한 경우에만 표시)
+            const spSection = document.getElementById('lobby-special-slot-section');
+            const spCard = document.getElementById('lobby-special-slot-card');
+            const hasSpecialBlock = Boolean(appState.claimedSpecialCode || appState.inventory.some(it => BLOCK_RECIPES[it.recipeKey]?.isSpecialBlock));
+            if (spSection) spSection.classList.toggle('hidden', !hasSpecialBlock);
+            if (spCard && hasSpecialBlock) {
+                const spItem = appState.inventory.find(it => it.uid === appState.equippedSpecialId);
+                if (spItem && BLOCK_RECIPES[spItem.recipeKey]) {
+                    const sRec = BLOCK_RECIPES[spItem.recipeKey];
+                    spCard.className = 'p-3.5 rounded-2xl border-2 border-purple-400 bg-gradient-to-r from-purple-950/60 via-slate-900 to-rose-950/50 flex flex-wrap items-center justify-between gap-3 shadow-lg';
+                    spCard.innerHTML = `<div class="flex items-center gap-3"><div class="w-12 h-12 rounded-xl bg-slate-950 border border-purple-400/70 flex items-center justify-center text-2xl shadow">${sRec.emoji}</div><div><div class="flex items-center gap-1.5"><span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-purple-500 text-white">특수 전용 슬롯</span><span class="text-xs font-black text-purple-200">${sRec.skillName || ''}</span></div><div class="font-black text-white text-sm sm:text-base">${sRec.name}</div><div class="text-[11px] text-rose-300 font-bold">공격력 ${sRec.dmg} · 공속 ${sRec.fireRate}/s · 사거리 ${sRec.range}칸 · 배치 ${sRec.cost}</div></div></div><button onclick="toggleEquipInventoryItem('${spItem.uid}')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-rose-950 border border-slate-700 text-xs font-bold text-rose-300 transition">전용 슬롯 해제</button>`;
+                } else {
+                    spCard.className = 'p-3.5 rounded-2xl border-2 border-dashed border-purple-500/40 bg-slate-950/70 flex items-center justify-between gap-3';
+                    spCard.innerHTML = `<span class="text-xs text-slate-400">장착된 특수 블럭이 없습니다. 아래 보유 인벤토리에서 [특수 장착]을 눌러주세요.</span>`;
+                }
+            }
+        }
+
+        function redeemSecretCode() {
+            const input = document.getElementById('secret-code-input');
+            const val = (input?.value || '').trim();
+            if (!val) { showToast('비밀 코드를 입력해 주세요.'); return; }
+            if (val !== SECRET_CODE_ANSWER) {
+                playSfx('hit');
+                showToast('올바르지 않은 비밀 코드입니다.');
+                return;
+            }
+            if (appState.claimedSpecialCode) {
+                showToast('이미 이 코드로 특수 블럭(이블리스/이즈라엘)을 수령했습니다!');
+                return;
+            }
+            playSfx('craft');
+            document.getElementById('modal-special-code-pick').classList.remove('hidden');
+        }
+
+        function claimSpecialBlock(blockKey) {
+            if (appState.claimedSpecialCode) {
+                showToast('이미 특수 블럭을 선택해 수령했습니다.');
+                document.getElementById('modal-special-code-pick').classList.add('hidden');
+                return;
+            }
+            const rec = BLOCK_RECIPES[blockKey];
+            if (!rec) return;
+            playSfx('merge');
+            appState.claimedSpecialCode = true;
+            const newUid = `special_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+            appState.inventory.push({ uid: newUid, recipeKey: blockKey });
+            if (!appState.discoveredRecipes.includes(blockKey)) appState.discoveredRecipes.push(blockKey);
+            appState.equippedSpecialId = newUid;
+            document.getElementById('modal-special-code-pick').classList.add('hidden');
+            const input = document.getElementById('secret-code-input');
+            if (input) input.value = '';
+            saveGameToLocal(true, true);
+            renderLobbyAll();
+            showToast(`${rec.emoji} '${rec.name}' 획득 완료! 특수 전용 슬롯에 자동 장착되었습니다.`);
         }
 
         function toggleEquipInventoryItem(uid) {
@@ -1874,6 +1903,20 @@
             const targetItem = appState.inventory.find(it => it.uid === uid);
             const targetRec = targetItem ? BLOCK_RECIPES[targetItem.recipeKey] : null;
             if (!targetRec) return;
+
+            // 특수(이블리스 / 이즈라엘) 블럭은 전용 슬롯(1개)에만 장착
+            if (targetRec.isSpecialBlock) {
+                if (appState.equippedSpecialId === uid) {
+                    appState.equippedSpecialId = null;
+                    showToast(`'${targetRec.name}'을(를) 특수 전용 슬롯에서 해제했습니다.`);
+                } else {
+                    appState.equippedSpecialId = uid;
+                    showToast(`${targetRec.emoji} '${targetRec.name}'을(를) 특수 전용 슬롯에 장착했습니다!`);
+                }
+                saveGameToLocal(true);
+                renderLobbyAll();
+                return;
+            }
 
             // 신(神) 합성 블럭은 일반 10칸 전투 덱에 들어가지 않고 전용 슬롯(1개)에만 장착
             if (targetRec.isGodBlock) {
@@ -1924,6 +1967,7 @@
             const eqIdx = appState.equippedIds.indexOf(uid);
             if (eqIdx !== -1) appState.equippedIds.splice(eqIdx, 1);
             if (appState.equippedGodId === uid) appState.equippedGodId = null;
+            if (appState.equippedSpecialId === uid) appState.equippedSpecialId = null;
             appState.gold += sellGold;
             saveGameToLocal(true);
             renderLobbyAll();
@@ -1931,9 +1975,12 @@
         }
 
         function renderLobbyStageTab() {
-            document.getElementById('stage-tab-deck-cnt').textContent = appState.equippedIds.length;
-            document.getElementById('stage-tab-cleared-cnt').textContent = appState.clearedStages.filter(id => id <= 25).length;
+            const deckCntEl = document.getElementById('stage-tab-deck-cnt');
+            if (deckCntEl) deckCntEl.textContent = appState.equippedIds.length;
+            const clearedCntEl = document.getElementById('stage-tab-cleared-cnt');
+            if (clearedCntEl) clearedCntEl.textContent = appState.clearedStages.filter(id => id <= 25).length;
             const grid = document.getElementById('stages-grid');
+            if (!grid) return;
             grid.innerHTML = '';
 
             STAGES.forEach(st => {
@@ -2158,10 +2205,14 @@
         }
 
         function renderLobbyMergeTab() {
-            document.getElementById('merge-mana-count').textContent = appState.manaShards;
-            document.getElementById('merge-inv-count').textContent = appState.inventory.length;
-            document.getElementById('btn-merge-buy-mana').disabled = appState.gold < 500;
+            const manaEl = document.getElementById('merge-mana-count');
+            if (manaEl) manaEl.textContent = appState.manaShards;
+            const invCntEl = document.getElementById('merge-inv-count');
+            if (invCntEl) invCntEl.textContent = appState.inventory.length;
+            const buyManaBtn = document.getElementById('btn-merge-buy-mana');
+            if (buyManaBtn) buyManaBtn.disabled = appState.gold < 500;
             const invGrid = document.getElementById('lobby-merge-inventory');
+            if (!invGrid) return;
             invGrid.innerHTML = '';
             appState.inventory.forEach(item => {
                 const rec = BLOCK_RECIPES[item.recipeKey];
@@ -2462,6 +2513,7 @@
         function executeFullDataReset() {
             try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
             appState.gold = 450; appState.manaShards = 3; appState.infinityShards = 0; appState.equippedGodId = null;
+            appState.equippedSpecialId = null; appState.claimedSpecialCode = false;
             appState.unlockedElements = ['fire', 'water', 'grass', 'wind', 'soul', 'holy', 'steam', 'sand', 'chaos'];
             appState.discoveredRecipes = [...STARTER_BLOCKS]; appState.clearedStages = [];
             appState.upgrades = { startCoinLv: 0, maxLifeLv: 0 }; appState.savedBattle = null;
@@ -2617,10 +2669,12 @@
             const sel = document.getElementById('mp-stage-select');
             if (sel) sel.innerHTML = STAGES.filter(s => !s.isLimited).map(st => `<option value="${st.id}" ${!isStageUnlocked(st.id) ? 'disabled' : ''}>${isStageUnlocked(st.id) ? '' : '🔒 '}STAGE ${st.id}. ${st.name}</option>`).join('');
             const browser = document.getElementById('mp-lobby-browser'), waiting = document.getElementById('mp-room-waiting');
+            if (!browser || !waiting) return;
             if (!mpState.currentRoom) {
                 browser.classList.remove('hidden'); waiting.classList.add('hidden');
                 const rooms = Object.values(mpState.openRooms);
-                document.getElementById('mp-open-rooms-list').innerHTML = rooms.length === 0 ? `<div class="p-6 text-center text-xs text-slate-500 bg-slate-950/60 rounded-xl border border-slate-800">현재 대기 중인 방이 없습니다.</div>` : rooms.map(r => `<div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between"><div><span class="font-mono font-black text-cyan-300">#${r.code}</span><span class="text-xs text-white font-bold ml-2">STAGE ${r.stageId}</span></div><button onclick="joinMultiplayerRoom('${r.code}')" class="px-3 py-1.5 rounded-lg bg-cyan-600 text-white font-bold text-xs">입장</button></div>`).join('');
+                const listEl = document.getElementById('mp-open-rooms-list');
+                if (listEl) listEl.innerHTML = rooms.length === 0 ? `<div class="p-6 text-center text-xs text-slate-500 bg-slate-950/60 rounded-xl border border-slate-800">현재 대기 중인 방이 없습니다.</div>` : rooms.map(r => `<div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between"><div><span class="font-mono font-black text-cyan-300">#${r.code}</span><span class="text-xs text-white font-bold ml-2">STAGE ${r.stageId}</span></div><button onclick="joinMultiplayerRoom('${r.code}')" class="px-3 py-1.5 rounded-lg bg-cyan-600 text-white font-bold text-xs">입장</button></div>`).join('');
             } else {
                 browser.classList.add('hidden'); waiting.classList.remove('hidden');
                 const r = mpState.currentRoom;
@@ -2700,7 +2754,8 @@
                 meteorUsedCount: resumeData ? (resumeData.meteorUsedCount || 0) : 0,
                 lastTs: 0, animTime: 0
             };
-
+            window.battle.globalAtkLv = 0; window.battle.globalSpdLv = 0; window.battle.meteorUsedCount = 0;
+            window.battle.specialSkillCooldown = 0;
             for (let i = 0; i < 24; i++) window.battle.ambientParticles.push({ x: Math.random(), y: Math.random(), r: 1.5 + Math.random() * 2.5, spd: 0.03 + Math.random() * 0.06, phase: Math.random() * Math.PI * 2 });
             document.getElementById('lobby-view').classList.add('hidden');
             document.getElementById('battle-view').classList.remove('hidden');
@@ -2736,51 +2791,84 @@
             waveBtn.disabled = window.battle.waveInProgress;
             waveBtn.textContent = window.battle.waveInProgress ? `WAVE ${window.battle.wave} 진행 중` : `WAVE ${window.battle.wave} 시작`;
             document.getElementById('battle-boss-badge').classList.toggle('hidden', window.battle.wave % 5 !== 0);
+
+            // 상단 특수 블럭(이블리스 / 이즈라엘) 스킬 발동 버튼 갱신
+            const spSkillBtn = document.getElementById('btn-battle-special-skill');
+            if (spSkillBtn) {
+                const spItem = appState.inventory.find(it => it.uid === appState.equippedSpecialId);
+                const spRec = spItem ? BLOCK_RECIPES[spItem.recipeKey] : null;
+                if (spRec) {
+                    const isPlaced = window.battle.towers.some(t => t.recipeKey === spRec.key);
+                    spSkillBtn.classList.remove('hidden');
+                    const cdLeft = Math.ceil(window.battle.specialSkillCooldown || 0);
+                    if (!isPlaced) {
+                        spSkillBtn.disabled = true;
+                        spSkillBtn.textContent = `${spRec.emoji} ${spRec.skillName} (설치 필요)`;
+                    } else {
+                        spSkillBtn.disabled = cdLeft > 0 || window.battle.enemies.length === 0;
+                        spSkillBtn.textContent = cdLeft > 0
+                            ? `⏳ ${spRec.skillName} (${cdLeft}초)`
+                            : `${spRec.emoji} ${spRec.skillName} 발동!`;
+                    }
+                } else {
+                    spSkillBtn.classList.add('hidden');
+                }
+            }
+
             const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
             const setDisabled = (id, val) => { const el = document.getElementById(id); if (el) el.disabled = val; };
-            setText('bt-hp-scale', `${Math.round(stageObj.diffMult * Math.pow(1.132, window.battle.wave - 1) * 100)}%`);
-            setText('bt-enemies-left', window.battle.spawnQueue.length + window.battle.enemies.length);
-
-            const atkCost = 80 + window.battle.globalAtkLv * 65;
-            const spdCost = 100 + window.battle.globalSpdLv * 80;
-            const meteorCost = 150 + window.battle.meteorUsedCount * 75;
-            setText('bt-global-atk-pct', `+${window.battle.globalAtkLv * 15}%`);
-            setText('bt-global-spd-pct', `+${window.battle.globalSpdLv * 10}%`);
-            setText('bt-global-crit-pct', `+${window.battle.globalSpdLv * 3}%`);
-            setText('bt-atk-lv', window.battle.globalAtkLv);
-            setText('bt-atk-cost', `${atkCost} 코인`);
-            setDisabled('btn-bt-global-atk', window.battle.coins < atkCost);
-            setText('bt-spd-lv', window.battle.globalSpdLv);
-            setText('bt-spd-cost', `${spdCost} 코인`);
-            setDisabled('btn-bt-global-spd', window.battle.coins < spdCost);
-            setText('bt-meteor-cost', `${meteorCost} 코인`);
-            setDisabled('btn-bt-meteor', window.battle.coins < meteorCost || window.battle.enemies.length === 0);
             if (refreshDeckBar) renderBattleDeckBar();
         }
 
-        function cycleBattleSpeed() { playSfx('click'); window.battle.speed = window.battle.speed === 1 ? 2 : (window.battle.speed === 2 ? 3 : 1); document.getElementById('btn-battle-speed').textContent = `${window.battle.speed}x 배속`; if (window.battle.active) snapshotCurrentBattle(); }
-        function toggleAutoWave() {
-            playSfx('click'); window.battle.autoWave = !window.battle.autoWave;
-            const btn = document.getElementById('btn-auto-wave');
-            btn.textContent = window.battle.autoWave ? '자동: ON' : '자동: OFF';
-            btn.className = window.battle.autoWave ? 'px-2.5 py-1.5 rounded-xl bg-emerald-900 border border-emerald-500 text-xs font-black text-emerald-200 transition' : 'px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-300 transition';
-            if (window.battle.autoWave && !window.battle.waveInProgress) startBattleWave();
-        }
-        function buyGlobalAtkUpgrade() { const cost = 80 + window.battle.globalAtkLv * 65; if (window.battle.coins < cost) return; playSfx('merge'); window.battle.coins -= cost; window.battle.globalAtkLv += 1; updateBattleHUD(true); renderBattleInspector(); showToast(`전군 공격력 강화 Lv.${window.battle.globalAtkLv}!`); }
-        function buyGlobalSpdUpgrade() { const cost = 100 + window.battle.globalSpdLv * 80; if (window.battle.coins < cost) return; playSfx('merge'); window.battle.coins -= cost; window.battle.globalSpdLv += 1; updateBattleHUD(true); renderBattleInspector(); showToast(`전군 공속/치명타 강화 Lv.${window.battle.globalSpdLv}!`); }
-        function triggerSanctuaryMeteor() {
-            const cost = 150 + window.battle.meteorUsedCount * 75;
-            if (window.battle.coins < cost || window.battle.enemies.length === 0) return;
-            playSfx('craft'); window.battle.coins -= cost; window.battle.meteorUsedCount += 1;
-            const stageObj = STAGES.find(s => s.id === window.battle.stageId) || STAGES[0];
-            const meteorDmg = Math.round(140 * stageObj.diffMult * Math.pow(1.12, window.battle.wave - 1));
-            window.battle.enemies.forEach(en => { spawnShockwave(en.c, en.r, '#f97316', 1.4); spawnBattleParticles(en.c, en.r, '#facc15', 14); applyDamageToEnemy(en, meteorDmg, '#f97316', true, null); en.stunTimer = Math.max(en.stunTimer, 1.5); });
-            updateBattleHUD(true); showToast('☄️ 성역 운석 폭격 발동!');
+        function triggerEquippedSpecialSkill() {
+            if (!window.battle.active) return;
+            const spItem = appState.inventory.find(it => it.uid === appState.equippedSpecialId);
+            const spRec = spItem ? BLOCK_RECIPES[spItem.recipeKey] : null;
+            if (!spRec) return;
+            const isPlaced = window.battle.towers.some(t => t.recipeKey === spRec.key);
+            if (!isPlaced) {
+                showToast(`${spRec.emoji} '${spRec.name}'을(를) 전장에 먼저 설치해야 스킬을 사용할 수 있습니다!`);
+                return;
+            }
+            if ((window.battle.specialSkillCooldown || 0) > 0 || window.battle.enemies.length === 0) return;
+
+            playSfx('merge');
+            window.battle.specialSkillCooldown = 25;
+            const atkMult = 1 + (window.battle.globalAtkLv || 0) * 0.15;
+
+            if (spRec.key === 'special_iblis') {
+                const skillDmg = Math.round(spRec.dmg * 6.0 * atkMult);
+                window.battle.enemies.forEach(en => {
+                    if (en._deadHandled) return;
+                    spawnShockwave(en.c, en.r, '#f43f5e', 1.8);
+                    spawnBattleParticles(en.c, en.r, '#fb923c', 12);
+                    applyDamageToEnemy(en, skillDmg, '#f43f5e', true, null);
+                    en.burnTimer = Math.max(en.burnTimer, 5.0);
+                    en.burnDmg = Math.max(en.burnDmg, Math.round(spRec.dmg * 0.65));
+                    en.vulnTimer = Math.max(en.vulnTimer, 5.0);
+                });
+                showToast('😈 이블리스 [지옥불 심판] 발동! 전장 적 전체 소각 & 취약 붕괴!');
+            } else {
+                const skillDmg = Math.round(spRec.dmg * 5.5 * atkMult);
+                window.battle.lives = Math.min(window.battle.maxLives, window.battle.lives + 3);
+                window.battle.enemies.forEach(en => {
+                    if (en._deadHandled) return;
+                    spawnShockwave(en.c, en.r, '#38bdf8', 1.8);
+                    spawnBattleParticles(en.c, en.r, '#fef9c3', 12);
+                    applyDamageToEnemy(en, skillDmg, '#38bdf8', true, null);
+                    en.stunTimer = Math.max(en.stunTimer, 2.5);
+                    en.slowTimer = Math.max(en.slowTimer, 4.0);
+                    en.slowFactor = Math.min(en.slowFactor, 0.4);
+                });
+                showToast('👼 이즈라엘 [천상의 단죄] 발동! 방어 무시 심판 + 시간 정지 + 결계 +3!');
+            }
+            updateBattleHUD(false);
         }
 
         function renderBattleDeckBar() {
             const bar = document.getElementById('battle-deck-bar');
             const godBar = document.getElementById('battle-god-slot-bar');
+            const specialBar = document.getElementById('battle-special-slot-bar');
             document.getElementById('btn-deselect-deck').classList.toggle('hidden', window.battle.selectedDeckIdx === null);
             bar.innerHTML = '';
             for (let i = 0; i < 10; i++) {
@@ -2808,15 +2896,37 @@
                     godBar.innerHTML = `<div class="w-full h-full min-h-[68px] p-1.5 rounded-xl border-2 border-dashed border-amber-500/35 bg-slate-950/40 flex flex-col items-center justify-center text-[9px] text-amber-400/60 font-bold"><span>⚡ 신 전용</span><span>비어 있음</span></div>`;
                 }
             }
+
+            if (specialBar) {
+                const spLabel = document.getElementById('battle-special-slot-label');
+                const hasSpecialBlock = Boolean(appState.claimedSpecialCode || appState.inventory.some(it => BLOCK_RECIPES[it.recipeKey]?.isSpecialBlock));
+                specialBar.classList.toggle('hidden', !hasSpecialBlock);
+                if (spLabel) spLabel.classList.toggle('hidden', !hasSpecialBlock);
+                if (hasSpecialBlock) {
+                    const spItem = appState.inventory.find(it => it.uid === appState.equippedSpecialId);
+                    if (spItem && BLOCK_RECIPES[spItem.recipeKey]) {
+                        const sRec = BLOCK_RECIPES[spItem.recipeKey];
+                        const isSelected = window.battle.selectedDeckIdx === 'special', canAfford = window.battle.coins >= sRec.cost;
+                        specialBar.innerHTML = `<button onclick="selectBattleDeckSlot('special')" class="w-full h-full min-h-[68px] p-1.5 rounded-xl bg-gradient-to-br from-purple-950 via-slate-900 to-rose-950 border-2 flex flex-col items-center justify-between transition ${isSelected ? 'selected-deck-card border-purple-300' : (canAfford ? 'border-purple-400/80 hover:border-pink-300' : 'border-slate-700 opacity-55')}"><span class="text-xl leading-none">${sRec.emoji}</span><span class="text-[9px] font-black text-purple-200 truncate w-full">${sRec.name.split(' ')[0]}</span><span class="text-[10px] font-black ${canAfford ? 'text-amber-300' : 'text-rose-400'}">${sRec.cost}</span></button>`;
+                    } else {
+                        specialBar.innerHTML = `<div class="w-full h-full min-h-[68px] p-1.5 rounded-xl border-2 border-dashed border-purple-500/35 bg-slate-950/40 flex flex-col items-center justify-center text-[9px] text-purple-400/60 font-bold"><span>🔥 특수</span><span>비어 있음</span></div>`;
+                    }
+                }
+            }
         }
         function selectBattleDeckSlot(idx) { playSfx('click'); window.battle.selectedDeckIdx = window.battle.selectedDeckIdx === idx ? null : idx; if (window.battle.selectedDeckIdx !== null) window.battle.selectedTowerUid = null; renderBattleDeckBar(); renderBattleInspector(); }
         function deselectDeckSlot() { playSfx('click'); window.battle.selectedDeckIdx = null; renderBattleDeckBar(); }
 
         function getPlacedTowerComputedStats(tw) {
             const rec = BLOCK_RECIPES[tw.recipeKey];
+            const isSpecial = tw.recipeKey === 'special_iblis' || tw.recipeKey === 'special_izrael';
             const starMult = Math.pow(1.78, tw.star - 1);
+            // 특수 블럭(이블리스/이즈라엘): 1강화 450 -> 5강화 1500으로 단계별 선형 상승
+            const baseDmg = isSpecial
+                ? Math.round(450 + (Math.min(5, Math.max(1, tw.star)) - 1) * ((1500 - 450) / 4))
+                : (rec.dmg * starMult);
             return {
-                dmg: Math.round(rec.dmg * starMult * (1 + window.battle.globalAtkLv * 0.15) * (tw.auraAtkMult || 1)),
+                dmg: Math.round(baseDmg * (1 + window.battle.globalAtkLv * 0.15) * (tw.auraAtkMult || 1)),
                 fireRate: +(rec.fireRate * (1 + (tw.star - 1) * 0.14) * (1 + window.battle.globalSpdLv * 0.10) * (tw.auraSpdMult || 1)).toFixed(2),
                 range: +(rec.range + (tw.star - 1) * 0.22).toFixed(2),
                 isBuffed: (tw.auraAtkMult || 1) > 1 || (tw.auraSpdMult || 1) > 1
@@ -2926,6 +3036,30 @@
             if (w % 5 === 0) window.battle.spawnQueue.push(createBattleEnemyBp('boss', hpScale, spdBonus, armorBonus, true));
             updateBattleHUD(true); snapshotCurrentBattle();
         }
+        function toggleAutoWave() {
+            if (!window.battle.active) return;
+            playSfx('click');
+            window.battle.autoWave = !window.battle.autoWave;
+            const btn = document.getElementById('btn-auto-wave');
+            if (btn) btn.textContent = window.battle.autoWave ? '자동: ON' : '자동: OFF';
+            snapshotCurrentBattle();
+            showToast(window.battle.autoWave ? '자동 웨이브 시작이 켜졌습니다.' : '자동 웨이브 시작이 꺼졌습니다.');
+            if (window.battle.autoWave && !window.battle.waveInProgress) startBattleWave();
+        }
+        window.toggleAutoWave = toggleAutoWave;
+
+        function cycleBattleSpeed() {
+            if (!window.battle.active) return;
+            playSfx('click');
+            const speeds = [1, 2, 3];
+            const curIdx = speeds.indexOf(window.battle.speed);
+            window.battle.speed = speeds[(curIdx + 1) % speeds.length];
+            const btn = document.getElementById('btn-battle-speed');
+            if (btn) btn.textContent = `${window.battle.speed}x 배속`;
+            snapshotCurrentBattle();
+            showToast(`전투 배속이 ${window.battle.speed}x로 변경되었습니다.`);
+        }
+        window.cycleBattleSpeed = cycleBattleSpeed;
         function spawnBattleEnemy(bp) {
             const start = window.battle.waypoints[0];
             window.battle.enemies.push({ id: 'en_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), ...bp, hp: bp.maxHp, trailHp: bp.maxHp, c: start.c, r: start.r, wpIndex: 1, distanceTraveled: 0, slowTimer: 0, slowFactor: 1, stunTimer: 0, burnTimer: 0, burnDmg: 0, poisonTimer: 0, poisonDmg: 0, vulnTimer: 0, hitFlash: 0, facingAngle: 0 });
@@ -2964,9 +3098,11 @@
         function handleBattleGridClick(c, r) {
             const existing = window.battle.towers.find(t => t.c === c && t.r === r);
             if (window.battle.selectedDeckIdx !== null) {
-                const invItem = window.battle.selectedDeckIdx === 'god'
-                    ? appState.inventory.find(it => it.uid === appState.equippedGodId)
-                    : appState.inventory.find(it => it.uid === appState.equippedIds[window.battle.selectedDeckIdx]);
+                const invItem = window.battle.selectedDeckIdx === 'special'
+                    ? appState.inventory.find(it => it.uid === appState.equippedSpecialId)
+                    : (window.battle.selectedDeckIdx === 'god'
+                        ? appState.inventory.find(it => it.uid === appState.equippedGodId)
+                        : appState.inventory.find(it => it.uid === appState.equippedIds[window.battle.selectedDeckIdx]));
                 const rec = invItem ? BLOCK_RECIPES[invItem.recipeKey] : null;
                 if (!rec) return;
                 if (window.battle.coins < rec.cost) { showToast(`전투 코인이 부족합니다! (필요: ${rec.cost} 코인)`); return; }
@@ -2994,6 +3130,10 @@
             if (!window.battle.active) return;
             const simDt = dt * window.battle.speed;
             window.battle.animTime += simDt;
+            if ((window.battle.specialSkillCooldown || 0) > 0) {
+                window.battle.specialSkillCooldown = Math.max(0, window.battle.specialSkillCooldown - dt);
+                if (Math.random() < 0.08) updateBattleHUD(false);
+            }
             const stageObj = STAGES.find(s => s.id === window.battle.stageId) || STAGES[0];
             window.battle.ambientParticles.forEach(ap => { ap.phase += simDt * 2; ap.y += (stageObj.theme.particleMode === 'rise' ? -1 : 1) * ap.spd * simDt; if (ap.y < 0) ap.y = 1; if (ap.y > 1) ap.y = 0; });
 
@@ -3223,9 +3363,11 @@
             // 1-2. 설치 전 유닛 선택 시 사거리 미리보기 & 설치 가능 여부 하이라이트
             if (window.battle.hoverTile && window.battle.selectedDeckIdx !== null) {
                 const { c, r } = window.battle.hoverTile;
-                const invItem = window.battle.selectedDeckIdx === 'god'
-                    ? appState.inventory.find(it => it.uid === appState.equippedGodId)
-                    : appState.inventory.find(it => it.uid === appState.equippedIds[window.battle.selectedDeckIdx]);
+                const invItem = window.battle.selectedDeckIdx === 'special'
+                    ? appState.inventory.find(it => it.uid === appState.equippedSpecialId)
+                    : (window.battle.selectedDeckIdx === 'god'
+                        ? appState.inventory.find(it => it.uid === appState.equippedGodId)
+                        : appState.inventory.find(it => it.uid === appState.equippedIds[window.battle.selectedDeckIdx]));
                 const rec = invItem ? BLOCK_RECIPES[invItem.recipeKey] : null;
                 if (rec) {
                     const existing = window.battle.towers.find(t => t.c === c && t.r === r);
@@ -3333,7 +3475,7 @@
                 // 타입별 고유 코어 심볼
                 const t = rec.type;
                 const coreR = sz * 0.30;
-                if ((rec.isGodBlock || rec.isZodiacBlock) && rec.emoji) {
+                if ((rec.isSpecialBlock || rec.isGodBlock || rec.isZodiacBlock) && rec.emoji) {
                     bCtx.font = `${Math.round(sz * 0.50)}px "Noto Sans KR", sans-serif`;
                     bCtx.textAlign = 'center';
                     bCtx.textBaseline = 'middle';
