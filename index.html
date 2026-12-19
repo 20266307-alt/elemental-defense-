@@ -100,17 +100,17 @@
                         <span class="text-[11px] font-normal text-amber-200/70">G</span>
                     </div>
 
-                    <div class="px-3 py-1.5 rounded-xl bg-slate-900 border border-cyan-500/40 flex items-center gap-2 text-xs sm:text-sm font-black text-cyan-300 shadow" title="초월 합성 전용 재화 (500 G = 1개)">
+                    <div class="px-3 py-1.5 rounded-xl bg-slate-900 border border-cyan-500/40 flex items-center gap-2 text-xs sm:text-sm font-black text-cyan-300 shadow" title="초월 합성 및 인피니티조각 교환용 마나 조각">
                         <span>마나 조각: <span id="lobby-mana" class="text-white">3</span></span>
-                        <button onclick="exchangeGoldForMana()" class="px-2 py-0.5 rounded-lg bg-cyan-700 hover:bg-cyan-600 text-[10px] font-black text-white transition" title="500 G를 소모해 마나 조각 1개 획득">
+                        <button onclick="exchangeGoldForMana()" class="px-2 py-0.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-[10px] font-black text-white transition" title="500 G를 소모해 마나 조각 1개 획득">
                             +1 (500G)
                         </button>
                     </div>
 
-                    <div class="px-3 py-1.5 rounded-xl bg-slate-900 border border-amber-400/60 flex items-center gap-2 text-xs sm:text-sm font-black text-amber-300 shadow" title="신(神) 합성 전용 재화 (마나 조각 10개 = 인피니티조각 1개)">
+                    <div class="px-3 py-1.5 rounded-xl bg-slate-900 border border-amber-400/60 flex items-center gap-2 text-xs sm:text-sm font-black text-amber-300 shadow" title="신(神) 합성 전용 재화 (마나 조각 5개 = 인피니티조각 1개)">
                         <span>인피니티조각: <span id="lobby-infinity" class="text-white">0</span></span>
-                        <button onclick="exchangeManaForInfinity()" class="px-2 py-0.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-[10px] font-black text-white transition" title="마나 조각 10개를 소모해 인피니티조각 1개 획득">
-                            +1 (마나10)
+                        <button onclick="exchangeManaForInfinity()" class="px-2 py-0.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-[10px] font-black text-white transition" title="마나 조각 5개를 소모해 인피니티조각 1개 획득">
+                            +1 (마나5)
                         </button>
                     </div>
 
@@ -154,7 +154,7 @@
                     <span>⚡ 신 합성 (올림포스 10신)</span>
                 </button>
                 <button id="tab-btn-index" onclick="switchLobbyTab('index')" class="px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-1.5 shrink-0 bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800 border">
-                    <span>블럭 도감 (<span id="tab-index-count">6</span>/565)</span>
+                    <span>블럭 도감 (<span id="tab-index-count">6</span>/<span id="tab-index-total">0</span>)</span>
                 </button>
                 <button id="tab-btn-shop" onclick="switchLobbyTab('shop')" class="px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-1.5 shrink-0 bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800 border">
                     <span>원소 상점 (30종)</span>
@@ -435,7 +435,7 @@
                             <p class="text-xs text-slate-400">마나 조각: <b id="god-mana-count" class="text-cyan-300">0</b> · 인피니티조각: <b id="god-infinity-count" class="text-amber-300">0</b> (합성 비용: 인피니티조각 10 + 1,000 G)</p>
                         </div>
                         <div class="flex gap-2">
-                            <button id="btn-god-exchange-inf" onclick="exchangeManaForInfinity()" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:bg-slate-800 text-xs font-black text-white transition">인피니티 +1 (마나 10)</button>
+                            <button id="btn-god-exchange-inf" onclick="exchangeManaForInfinity()" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:bg-slate-800 text-xs font-black text-white transition">인피니티 +1 (마나 5)</button>
                             <button onclick="clearAllGodCraftSlots()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition">슬롯 비우기</button>
                         </div>
                     </div>
@@ -603,7 +603,7 @@
 
                         <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 px-1">
                             <span class="text-cyan-300 font-medium">아래 덱에서 블럭 선택 후 빈 타일에 배치 (동일 블럭 위에 놓으면 ★성급 합체!)</span>
-                            <span>배치 개수 제한 없음 · 최대 ★5 진화</span>
+                            <span>십이지신 5개 · 신 4개 · 특수 3개 제한 · 최대 ★5 진화</span>
                         </div>
                     </div>
 
@@ -1405,7 +1405,11 @@
             { id: 'zodiac_dragon',  emoji: '🐉', animal: '용(진)',    name: '여의주 진(辰) 청룡',    elemPair: ['lightning', 'storm'],  rarity: 'mythic', cost: 115, dmg: 108, fireRate: 1.15, range: 3.9, type: 'chain_stun',    color: '#38bdf8', desc: '[고증: 승천하는 뇌우] 여의주의 힘으로 다수의 적에게 연쇄 번개와 기절을 내립니다.' },
             { id: 'zodiac_snake',   emoji: '🐍', animal: '뱀(사)',    name: '맹독신 사(巳) 현사',    elemPair: ['poison', 'dark'],      rarity: 'legend', cost: 85,  dmg: 62,  fireRate: 1.10, range: 3.1, type: 'hazard_zone',   color: '#a3e635', desc: '[고증: 치명적인 독니] 경로에 맹독 늪지를 깔아 적을 둔화·중독시킵니다.' },
             { id: 'zodiac_horse',   emoji: '🐴', animal: '말(오)',    name: '질풍신 오(午) 적토마',  elemPair: ['wind', 'fire'],        rarity: 'legend', cost: 80,  dmg: 54,  fireRate: 1.35, range: 3.5, type: 'multi_scatter', color: '#fb7185', desc: '[고증: 천리마의 질주] 전방으로 다중 화염 돌풍 산탄을 빠르게 연사합니다.' },
-            { id: 'zodiac_sheep',   emoji: '🐑', animal: '양(미)',    name: '평화신 미(未) 백양',    elemPair: ['water', 'holy'],       rarity: 'legend', cost: 80,  dmg: 44,  fireRate: 1.20, range: 3.3, type: 'tidal_sanctuary', color: '#bae6fd', desc: '[고증: 온화한 축복] 아군 오라 버프, 광역 감속, 코인 수급을 동시에 부여합니다.' }
+            { id: 'zodiac_sheep',   emoji: '🐑', animal: '양(미)',    name: '평화신 미(未) 백양',    elemPair: ['water', 'holy'],       rarity: 'legend', cost: 80,  dmg: 44,  fireRate: 1.20, range: 3.3, type: 'tidal_sanctuary', color: '#bae6fd', desc: '[고증: 온화한 축복] 아군 오라 버프, 광역 감속, 코인 수급을 동시에 부여합니다.' },
+            { id: 'zodiac_monkey',  emoji: '🐵', animal: '원숭이(신)',name: '제천대성 신(申) 미후',  elemPair: ['chaos', 'wind'],       rarity: 'mythic', cost: 95,  dmg: 78,  fireRate: 1.32, range: 3.6, type: 'chain_stun',    color: '#f59e0b', desc: '[고증: 재치와 신통력] 여의봉 연쇄 타격으로 적 다수에게 기절과 혼돈을 유발합니다.' },
+            { id: 'zodiac_rooster', emoji: '🐔', animal: '닭(유)',    name: '천명신 유(酉) 금계',    elemPair: ['solar', 'holy'],       rarity: 'legend', cost: 85,  dmg: 66,  fireRate: 1.18, range: 4.0, type: 'holy_laser',    color: '#fde047', desc: '[고증: 새벽을 깨우는 울음] 방어력을 100% 무시하는 태양의 성광 광선으로 정화합니다.' },
+            { id: 'zodiac_dog',     emoji: '🐶', animal: '개(술)',    name: '충의신 술(戌) 삽살',    elemPair: ['earth', 'holy'],       rarity: 'legend', cost: 82,  dmg: 58,  fireRate: 1.15, range: 3.4, type: 'armor_shatter', color: '#fb923c', desc: '[고증: 성역의 파수꾼] 침입하는 적의 방어력을 영구 붕괴시키고 취약 상태를 부여합니다.' },
+            { id: 'zodiac_pig',     emoji: '🐷', animal: '돼지(해)',  name: '복덕신 해(亥) 황돈',    elemPair: ['crystal', 'life'],     rarity: 'legend', cost: 80,  dmg: 52,  fireRate: 1.12, range: 3.1, type: 'coin_harvest',  color: '#f472b6', desc: '[고증: 풍요와 복덕] 적을 타격할 때마다 대량의 황금 코인과 결계 축복을 내립니다.' }
         ];
 
         const SPECIAL_CODE_BLOCKS = [
@@ -1737,24 +1741,26 @@
         }
 
         function renderLobbyAll() {
-            document.getElementById('lobby-gold').textContent = appState.gold.toLocaleString();
-            document.getElementById('lobby-mana').textContent = appState.manaShards;
-            const infEl = document.getElementById('lobby-infinity');
-            if (infEl) infEl.textContent = appState.infinityShards;
-            document.getElementById('lobby-discovered-count').textContent = appState.discoveredRecipes.length;
-            document.getElementById('lobby-total-recipes').textContent = TOTAL_RECIPES_COUNT;
-            document.getElementById('tab-deck-count').textContent = appState.equippedIds.length;
-            document.getElementById('tab-stage-cleared').textContent = appState.clearedStages.filter(id => id <= 25).length;
-            document.getElementById('tab-index-count').textContent = appState.discoveredRecipes.length;
-
+            const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            setTxt('lobby-gold', appState.gold.toLocaleString());
+            setTxt('lobby-mana', appState.manaShards);
+            setTxt('lobby-infinity', appState.infinityShards);
+            setTxt('lobby-discovered-count', appState.discoveredRecipes.length);
+            setTxt('lobby-total-recipes', TOTAL_RECIPES_COUNT);
+            setTxt('tab-deck-count', appState.equippedIds.length);
+            setTxt('tab-stage-cleared', appState.clearedStages.filter(id => id <= 25).length);
+            setTxt('tab-index-count', appState.discoveredRecipes.length);
+            setTxt('tab-index-total', TOTAL_RECIPES_COUNT);
             const resumeBanner = document.getElementById('resume-battle-banner');
-            if (appState.savedBattle) {
-                resumeBanner.classList.remove('hidden');
-                const sb = appState.savedBattle;
-                const st = STAGES.find(s => s.id === sb.stageId) || STAGES[0];
-                document.getElementById('resume-battle-info').textContent = `STAGE ${st.id} (${st.name}) • WAVE ${sb.wave} / ${MAX_WAVE} • 남은 결계 ${sb.lives}`;
-            } else {
-                resumeBanner.classList.add('hidden');
+            if (resumeBanner) {
+                if (appState.savedBattle) {
+                    resumeBanner.classList.remove('hidden');
+                    const sb = appState.savedBattle;
+                    const st = STAGES.find(s => s.id === sb.stageId) || STAGES[0];
+                    setTxt('resume-battle-info', `STAGE ${st.id} (${st.name}) • WAVE ${sb.wave} / ${MAX_WAVE} • 남은 결계 ${sb.lives}`);
+                } else {
+                    resumeBanner.classList.add('hidden');
+                }
             }
             switchLobbyTab(appState.activeTab);
         }
@@ -1773,16 +1779,16 @@
         }
 
         function exchangeManaForInfinity() {
-            if (appState.manaShards < 10) {
-                showToast('마나 조각이 부족합니다! (인피니티조각 1개 교환에 마나 조각 10개 필요)');
+            if (appState.manaShards < 5) {
+                showToast('마나 조각이 부족합니다! (인피니티조각 1개 교환에 마나 조각 5개 필요)');
                 return;
             }
             playSfx('merge');
-            appState.manaShards -= 10;
+            appState.manaShards -= 5;
             appState.infinityShards += 1;
             saveGameToLocal(true, true);
             renderLobbyAll();
-            showToast('마나 조각 10개를 융합해 인피니티조각 +1개를 획득했습니다!');
+            showToast('마나 조각 5개를 융합해 인피니티조각 +1개를 획득했습니다!');
         }
 
         function renderLobbyDeckTab() {
@@ -2034,7 +2040,7 @@
             const exBtn = document.getElementById('btn-god-exchange-inf');
             if (manaEl) manaEl.textContent = appState.manaShards;
             if (infEl) infEl.textContent = appState.infinityShards;
-            if (exBtn) exBtn.disabled = appState.manaShards < 10;
+            if (exBtn) exBtn.disabled = appState.manaShards < 5;
 
             const palette = document.getElementById('god-palette-grid');
             if (!palette) return;
@@ -2455,7 +2461,7 @@
         }
 
         function renderLobbyShopTab() {
-            const coinCost = 150 + appState.upgrades.startCoinLv * 120;
+            const coinCost = 80 + appState.upgrades.startCoinLv * 60;
             const lifeCost = 150 + appState.upgrades.maxLifeLv * 120;
             const coinLvEl = document.getElementById('upg-coin-lv');
             if (coinLvEl) coinLvEl.textContent = appState.upgrades.startCoinLv;
@@ -2489,7 +2495,7 @@
             saveGameToLocal(true); renderLobbyAll(); showToast(`'${el.name}' 자연 원소를 해금했습니다!`);
         }
         function buyStartCoinUpgrade() {
-            const cost = 150 + appState.upgrades.startCoinLv * 120;
+            const cost = 80 + appState.upgrades.startCoinLv * 60;
             if (appState.gold < cost) return;
             playSfx('merge'); appState.gold -= cost; appState.upgrades.startCoinLv += 1;
             saveGameToLocal(true); renderLobbyAll(); showToast('전투 시작 초기 코인이 +25 영구 증가했습니다!');
@@ -2754,7 +2760,6 @@
                 meteorUsedCount: resumeData ? (resumeData.meteorUsedCount || 0) : 0,
                 lastTs: 0, animTime: 0
             };
-            window.battle.globalAtkLv = 0; window.battle.globalSpdLv = 0; window.battle.meteorUsedCount = 0;
             window.battle.specialSkillCooldown = 0;
             for (let i = 0; i < 24; i++) window.battle.ambientParticles.push({ x: Math.random(), y: Math.random(), r: 1.5 + Math.random() * 2.5, spd: 0.03 + Math.random() * 0.06, phase: Math.random() * Math.PI * 2 });
             document.getElementById('lobby-view').classList.add('hidden');
@@ -2805,7 +2810,8 @@
                         spSkillBtn.disabled = true;
                         spSkillBtn.textContent = `${spRec.emoji} ${spRec.skillName} (설치 필요)`;
                     } else {
-                        spSkillBtn.disabled = cdLeft > 0 || window.battle.enemies.length === 0;
+                        const needEnemy = spRec.key !== 'special_izrael';
+                        spSkillBtn.disabled = cdLeft > 0 || (needEnemy && window.battle.enemies.length === 0);
                         spSkillBtn.textContent = cdLeft > 0
                             ? `⏳ ${spRec.skillName} (${cdLeft}초)`
                             : `${spRec.emoji} ${spRec.skillName} 발동!`;
@@ -2817,7 +2823,75 @@
 
             const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
             const setDisabled = (id, val) => { const el = document.getElementById(id); if (el) el.disabled = val; };
+
+            const hpScale = stageObj.diffMult * Math.pow(1.132, window.battle.wave - 1);
+            const atkCost = 80 + (window.battle.globalAtkLv || 0) * 60;
+            const spdCost = 100 + (window.battle.globalSpdLv || 0) * 75;
+            const meteorCost = 150 + (window.battle.meteorUsedCount || 0) * 100;
+
+            setText('bt-hp-scale', `${Math.round(hpScale * 100).toLocaleString()}%`);
+            setText('bt-enemies-left', window.battle.enemies.length + window.battle.spawnQueue.length);
+            setText('bt-global-atk-pct', `+${(window.battle.globalAtkLv || 0) * 15}%`);
+            setText('bt-global-spd-pct', `+${(window.battle.globalSpdLv || 0) * 10}%`);
+            setText('bt-atk-lv', window.battle.globalAtkLv || 0);
+            setText('bt-atk-cost', `${atkCost} 코인`);
+            setDisabled('btn-bt-global-atk', window.battle.coins < atkCost);
+            setText('bt-spd-lv', window.battle.globalSpdLv || 0);
+            setText('bt-spd-cost', `${spdCost} 코인`);
+            setDisabled('btn-bt-global-spd', window.battle.coins < spdCost);
+            setText('bt-meteor-cost', `${meteorCost} 코인`);
+            setDisabled('btn-bt-meteor', window.battle.coins < meteorCost || window.battle.enemies.length === 0);
+
             if (refreshDeckBar) renderBattleDeckBar();
+        }
+
+        function buyGlobalAtkUpgrade() {
+            if (!window.battle.active) return;
+            const cost = 80 + (window.battle.globalAtkLv || 0) * 60;
+            if (window.battle.coins < cost) { showToast(`전투 코인이 부족합니다! (필요: ${cost} 코인)`); return; }
+            playSfx('merge');
+            window.battle.coins -= cost;
+            window.battle.globalAtkLv = (window.battle.globalAtkLv || 0) + 1;
+            updateBattleHUD(true);
+            renderBattleInspector();
+            snapshotCurrentBattle();
+            showToast(`⚔️ 전군 공격력 강화 Lv.${window.battle.globalAtkLv} (+${window.battle.globalAtkLv * 15}%)!`);
+        }
+
+        function buyGlobalSpdUpgrade() {
+            if (!window.battle.active) return;
+            const cost = 100 + (window.battle.globalSpdLv || 0) * 75;
+            if (window.battle.coins < cost) { showToast(`전투 코인이 부족합니다! (필요: ${cost} 코인)`); return; }
+            playSfx('merge');
+            window.battle.coins -= cost;
+            window.battle.globalSpdLv = (window.battle.globalSpdLv || 0) + 1;
+            updateBattleHUD(true);
+            renderBattleInspector();
+            snapshotCurrentBattle();
+            showToast(`⚡ 전군 공격 속도 강화 Lv.${window.battle.globalSpdLv} (+${window.battle.globalSpdLv * 10}%)!`);
+        }
+
+        function triggerSanctuaryMeteor() {
+            if (!window.battle.active) return;
+            const cost = 150 + (window.battle.meteorUsedCount || 0) * 100;
+            if (window.battle.coins < cost) { showToast(`전투 코인이 부족합니다! (필요: ${cost} 코인)`); return; }
+            if (window.battle.enemies.length === 0) { showToast('폭격할 적이 없습니다.'); return; }
+            playSfx('merge');
+            window.battle.coins -= cost;
+            window.battle.meteorUsedCount = (window.battle.meteorUsedCount || 0) + 1;
+            const stageObj = STAGES.find(s => s.id === window.battle.stageId) || STAGES[0];
+            const meteorDmg = Math.round(280 * stageObj.diffMult * (1 + (window.battle.globalAtkLv || 0) * 0.25));
+            window.battle.enemies.forEach(en => {
+                if (en._deadHandled) return;
+                spawnShockwave(en.c, en.r, '#f97316', 1.6);
+                spawnBattleParticles(en.c, en.r, '#fb923c', 10);
+                applyDamageToEnemy(en, meteorDmg, '#f97316', true, null);
+                en.burnTimer = Math.max(en.burnTimer, 3.0);
+                en.burnDmg = Math.max(en.burnDmg, Math.round(meteorDmg * 0.2));
+            });
+            updateBattleHUD(true);
+            snapshotCurrentBattle();
+            showToast('☄️ 성역 운석 폭격 발동! 전장의 모든 적에게 화염 피해를 입혔습니다!');
         }
 
         function triggerEquippedSpecialSkill() {
@@ -2830,7 +2904,8 @@
                 showToast(`${spRec.emoji} '${spRec.name}'을(를) 전장에 먼저 설치해야 스킬을 사용할 수 있습니다!`);
                 return;
             }
-            if ((window.battle.specialSkillCooldown || 0) > 0 || window.battle.enemies.length === 0) return;
+            const needEnemy = spRec.key !== 'special_izrael';
+            if ((window.battle.specialSkillCooldown || 0) > 0 || (needEnemy && window.battle.enemies.length === 0)) return;
 
             playSfx('merge');
             window.battle.specialSkillCooldown = 25;
@@ -3115,6 +3190,19 @@
                     return;
                 }
                 if (window.battle.mapGrid[r][c] !== 0) { showToast('몬스터 이동 경로에는 블럭을 배치할 수 없습니다!'); return; }
+                // 종류별 전장 배치 최대 개수 제한 (십이지신 5개 / 신 4개 / 특수 3개)
+                if (rec.isZodiacBlock) {
+                    const zodiacCount = window.battle.towers.filter(t => BLOCK_RECIPES[t.recipeKey]?.isZodiacBlock).length;
+                    if (zodiacCount >= 5) { showToast('십이지신 합성 블럭은 전장에 최대 5개까지만 설치할 수 있습니다!'); return; }
+                }
+                if (rec.isGodBlock) {
+                    const godCount = window.battle.towers.filter(t => BLOCK_RECIPES[t.recipeKey]?.isGodBlock).length;
+                    if (godCount >= 4) { showToast('신(神) 합성 블럭은 전장에 최대 4개까지만 설치할 수 있습니다!'); return; }
+                }
+                if (rec.isSpecialBlock) {
+                    const specialCount = window.battle.towers.filter(t => BLOCK_RECIPES[t.recipeKey]?.isSpecialBlock).length;
+                    if (specialCount >= 3) { showToast('특수 블럭(이블리스/이즈라엘)은 전장에 최대 3개까지만 설치할 수 있습니다!'); return; }
+                }
                 playSfx('craft'); window.battle.coins -= rec.cost;
                 const newTw = { uid: 'tw_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), c, r, recipeKey: rec.key, star: 1, cooldown: 0, ultCooldown: 0, pulseAnim: 1, kills: 0, totalDmg: 0, auraAtkMult: 1, auraSpdMult: 1 };
                 window.battle.towers.push(newTw); window.battle.selectedTowerUid = newTw.uid;
